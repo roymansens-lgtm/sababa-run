@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sababa Run: Tel Aviv</title>
+</head>
+<body>
+<!-- shared icon defs for the stat rows -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-shoe" viewBox="0 0 24 24"><path d="M3 15 L3 7 L9 7 L10 11 L17 12 Q21 13 21 16 L21 18 L3 18 Z" fill="#7c4dff"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e09a14"/><circle cx="12" cy="12" r="5" fill="#f6c445"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><rect x="4" y="3" width="3" height="19" fill="#ff4fa3"/><path d="M7 4 L20 4 L16 9 L20 14 L7 14 Z" fill="#ff4fa3"/></symbol>
+</svg>
+
+<div class="hud" id="hud">
+  <div class="px-score"><span id="score">0</span></div>
+  <div class="hud-right">
+    <div class="px-cur"><span id="coins">0</span><span class="coin"></span></div>
+    <div class="px-cur gemrow"><span id="gemsHud">0</span><span class="gem"></span></div>
+    <button class="pz" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="2" height="8" fill="#fff"/><rect x="7" y="2" width="2" height="8" fill="#fff"/></svg></button>
+  </div>
+  <div class="pbar" id="pbar" aria-hidden="true">
+    <div class="pbar-ic" id="pbarIc"></div>
+    <div class="pbar-tube"><div class="pbar-fill" id="pbarFill"></div></div>
+  </div>
+</div>
+
+<!-- cover -->
+<div class="cover" id="title">
+  <svg class="cover-art" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="cvSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f45d6"/><stop offset=".38" stop-color="#9a5fe0"/><stop offset=".62" stop-color="#ef7fb8"/><stop offset=".8" stop-color="#ffb072"/></linearGradient>
+        <radialGradient id="cvSun"><stop offset="0" stop-color="#fff6c4"/><stop offset=".55" stop-color="#ffc35a"/><stop offset="1" stop-color="#ff8a5c"/></radialGradient>
+        <radialGradient id="cvGlow"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="390" height="844" fill="url(#cvSky)"/>
+      <g fill="#fff" opacity=".8"><circle cx="40" cy="160" r="1.6"/><circle cx="330" cy="140" r="1.2"/><circle cx="210" cy="90" r="1"/><circle cx="90" cy="250" r="1.3"/><circle cx="300" cy="290" r="1.5"/><circle cx="160" cy="320" r="1"/></g>
+      <circle cx="298" cy="391" r="120" fill="url(#cvGlow)"/>
+      <rect y="680" width="390" height="164" fill="#4bbf95"/>
+      <g transform="translate(-45 292) scale(1.6)">
+          <g stroke="#2b1765" stroke-linejoin="round" stroke-linecap="round">
+            <!-- sky, sun, clouds -->
+            
+            <circle cx="214" cy="62" r="30" fill="url(#cvSun)" stroke-width="3"/>
+            <path d="M28 52 q0-14 16-14 q6-12 22-6 q16-2 16 12 q12 2 10 12 l-64 0 q-10-4 0-4z" fill="#ffffff" stroke-width="3"/>
+            <path d="M240 108 q2-10 14-10 q6-8 16-3 q12 0 12 9 l-42 4z" fill="#ffffff" stroke-width="2.5"/>
+            <path d="M120 40 l5 4 l5 -4 M138 30 l4 3 l4 -3" fill="none" stroke-width="2.5"/>
+            <!-- far layer: Tel Aviv skyline, flat pink, no outline (depth) -->
+            <g fill="#b583e0" stroke="none">
+              <rect x="104" y="112" width="12" height="44"/><rect x="118" y="98" width="14" height="58"/><rect x="134" y="118" width="10" height="38"/>
+              <rect x="150" y="76" width="16" height="80"/><ellipse cx="158" cy="76" rx="8" ry="2.5"/>
+              <path d="M170 86 L184 80 L184 156 L170 156 Z"/>
+              <rect x="190" y="92" width="15" height="64"/>
+              <rect x="210" y="108" width="12" height="48"/><rect x="226" y="100" width="14" height="56"/><rect x="244" y="118" width="12" height="38"/>
+              <rect x="260" y="106" width="16" height="50"/><rect x="280" y="122" width="20" height="34"/>
+              <!-- Jaffa, far left on the coast -->
+              <path d="M0 156 L0 142 Q16 132 34 138 L46 156 Z"/><rect x="16" y="120" width="6" height="22"/><rect x="15" y="117" width="8" height="4"/>
+            </g>
+            <!-- sea -->
+            <rect x="0" y="154" width="300" height="22" fill="#5a63e6" stroke-width="0"/>
+            <path d="M0 154 L300 154" stroke-width="3"/>
+            <path d="M14 164 q6-4 12 0 M48 168 q6-4 12 0 M84 162 q6-4 12 0" fill="none" stroke="#fbf1dc" stroke-width="2.5"/>
+            <!-- mid layer: white city blocks + palms, outlined -->
+            <g stroke-width="3">
+              <path d="M112 176 L112 150 Q112 144 118 144 L146 144 L146 176 Z" fill="#fbf1dc"/>
+              <path d="M112 156 L146 156 M112 166 L146 166" fill="none" stroke-width="2.5"/>
+              <rect x="150" y="136" width="30" height="40" fill="#fbf1dc"/>
+              <path d="M150 148 L180 148 M150 160 L180 160" fill="none" stroke-width="2.5"/>
+              <path d="M184 176 L184 146 L210 146 Q218 146 218 154 L218 176 Z" fill="#fbf1dc"/>
+              <path d="M184 158 L218 158" fill="none" stroke-width="2.5"/>
+              <rect x="222" y="140" width="26" height="36" fill="#fbf1dc"/>
+              <path d="M222 152 L248 152 M222 164 L248 164" fill="none" stroke-width="2.5"/>
+              <rect x="252" y="150" width="48" height="26" fill="#fbf1dc"/>
+            </g>
+            <g stroke-width="2.5" fill="#4bbf95">
+              <path d="M106 176 L108 132" fill="none" stroke-width="4"/>
+              <path d="M108 132 q-14 -4 -18 4 q10 -2 18 -4 q-6 -12 -16 -10 q10 4 16 10 q4 -14 14 -14 q-6 8 -14 14 q14 -6 20 2 q-10 -2 -20 -2z"/>
+              <path d="M266 176 L264 136" fill="none" stroke-width="4"/>
+              <path d="M264 136 q-14 -4 -18 4 q10 -2 18 -4 q-6 -12 -16 -10 q10 4 16 10 q4 -14 14 -14 q-6 8 -14 14 q14 -6 20 2 q-10 -2 -20 -2z"/>
+            </g>
+            <!-- near hill -->
+            <path d="M0 186 Q60 168 120 182 T240 176 T300 182 L300 250 L0 250 Z" fill="#4bbf95" stroke-width="3"/>
+            <!-- front hill where he stands -->
+            <path d="M-4 250 L-4 208 Q50 186 104 196 Q150 204 180 230 L190 250 Z" fill="#2d8577" stroke-width="3"/>
+            <path d="M30 206 l3 -6 l3 6 M136 210 l3 -6 l3 6" fill="none" stroke-width="2.5"/>
+            <!-- the runner, from behind -->
+            <g transform="translate(50 112) scale(1.25)" stroke-width="2.2">
+              <rect x="7" y="48" width="7" height="22" rx="3" fill="#c98a5e"/>
+              <rect x="18" y="48" width="7" height="22" rx="3" fill="#c98a5e"/>
+              <rect x="5" y="69" width="11" height="5" rx="2" fill="#3a2a22"/><rect x="16" y="69" width="11" height="5" rx="2" fill="#3a2a22"/>
+              <path d="M3 36 L29 36 L30 54 L18 54 L16 46 L14 54 L2 54 Z" fill="#5a7ea6"/>
+              <path d="M-4 12 L5 8 L27 8 L36 12 L33 20 L29 19 L29 38 L3 38 L3 19 L-1 20 Z" fill="#ffffff"/>
+              <rect x="-3" y="19" width="6" height="18" rx="3" fill="#c98a5e"/>
+              <rect x="29" y="19" width="6" height="18" rx="3" fill="#c98a5e"/>
+              <path d="M30 23 L34 23 M30 27 L34 27 M30 31 L34 31" fill="none" stroke-width="1.6"/>
+              <rect x="12" y="2" width="8" height="7" fill="#c98a5e"/>
+              <circle cx="6.5" cy="-3" r="2.6" fill="#c98a5e"/><circle cx="25.5" cy="-3" r="2.6" fill="#c98a5e"/>
+              <circle cx="16" cy="-4" r="9" fill="#c98a5e"/>
+              <path d="M7 -4 Q7 -15 16 -15 Q25 -15 25 -4 Q25 0 22 2 L10 2 Q7 0 7 -4 Z" fill="#2b1c14"/>
+              <g fill="#2b1c14" stroke-width="2"><circle cx="9" cy="-10" r="4"/><circle cx="15" cy="-15" r="4.5"/><circle cx="22" cy="-11" r="4"/><circle cx="18" cy="-7" r="3.5"/><circle cx="12" cy="-6" r="3.5"/></g>
+            </g>
+            <!-- framing foliage, dark, closest layer -->
+            <g fill="#2a1a5e" stroke="none">
+              <path d="M0 250 L0 196 Q14 200 18 214 Q24 196 40 194 Q32 210 34 230 Q44 220 58 222 Q46 236 46 250 Z"/>
+              <path d="M300 250 L300 186 Q286 192 282 208 Q274 192 258 192 Q268 208 264 226 Q252 216 240 220 Q252 234 250 250 Z"/>
+              
+            </g>
+          </g>
+        </g>
+      <g stroke="#2b1765" stroke-width="4" stroke-linejoin="round">
+        <path d="M-4 682 Q110 652 220 676 T394 664 L394 848 L-4 848 Z" fill="#2d8577"/>
+      </g>
+      <g fill="#2a1a5e" stroke="#1d1146" stroke-width="2">
+        <path d="M-10 860 Q28 736 -1 610 Q-40 734 -10 860Z M-10 860 Q72 746 82 606 Q0 720 -10 860Z M-10 860 Q95 784 144 663 Q39 739 -10 860Z M-10 860 Q99 825 172 737 Q63 772 -10 860Z M-10 860 Q84 860 163 810 Q69 810 -10 860Z"/>
+        <path d="M400 860 Q430 739 392 620 Q362 741 400 860Z M400 860 Q390 720 308 606 Q318 746 400 860Z M400 860 Q351 739 246 663 Q295 784 400 860Z M400 860 Q327 772 218 737 Q291 825 400 860Z M400 860 Q321 810 227 810 Q306 860 400 860Z"/>
+      </g>
+    </svg>
+  <div class="cover-ui">
+    <h1 class="px-logo" aria-label="Sababa Run"><span class="l1">SABABA</span><span class="l2">RUN!</span></h1>
+    <div class="cta">
+      <button class="btn big" id="startBtn">PLAY<svg class="play-ic" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h1v6H2zM3 2h1v4H3zM4 3h1v2H4z" fill="currentColor"/></svg></button>
+      <button class="btn cream" id="shopBtn">SHOP</button>
+    </div>
+  </div>
+</div>
+
+<!-- game over card -->
+<div class="veil hide" id="over">
+  <h2 class="px-head">WIPEOUT!</h2>
+  <div class="go">
+    <div class="go-badges"><span class="rank" id="oRank">ROOKIE</span><span class="new" id="newBest"></span></div>
+    <div class="go-dist"><b id="oScore">0</b><span>METRES RUN</span></div>
+    <div class="go-results">
+      <div class="tile"><span class="ico ic-coin" aria-hidden="true"></span><b id="oCoins">0</b><span class="lbl">SHEKELS</span></div>
+      <div class="tile"><span class="ico ic-gem" aria-hidden="true"></span><b id="oGems">0</b><span class="lbl">DIAMONDS</span></div>
+      <div class="tile"><span class="ico ic-best" aria-hidden="true"></span><b id="oBest">0</b><span class="lbl">BEST (M)</span></div>
+    </div>
+    <p class="go-no">RUN NO.<span id="oNo">001</span></p>
+  </div>
+  <div class="row"><button class="btn cream" id="menuBtn">MENU</button><button class="btn" id="againBtn">AGAIN!</button></div>
+</div>
+
+<!-- pause -->
+<div class="veil hide" id="paused">
+  <h2 class="px-head">PAUSED</h2>
+  <button class="toggle" id="soundBtn" aria-pressed="true"><span class="tg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 H8 L13 5 V19 L8 14.5 H4 Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.5 8.5 Q19 12 16.5 15.5 M18.8 6 Q23 12 18.8 18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><span id="soundLbl">SOUND ON</span><span class="sw-track"><span class="sw-knob"></span></span></button>
+  <div class="row"><button class="btn cream" id="menuBtn2">MENU</button><button class="btn" id="resumeBtn">GO ON</button></div>
+</div>
+</div>
+
+<!-- shop -->
+<div class="shop hide" id="shop">
+  <div class="shop-top">
+    <button class="back" id="shopBack" aria-label="Back to menu">BACK</button>
+    <div class="curs">
+      <div class="cur"><span class="coin big">₪</span><span id="shopBank">0</span></div>
+      <div class="cur"><span class="gem big"></span><span id="shopGems">0</span></div>
+    </div>
+  </div>
+  <div class="bubbles">
+    <button class="bub" data-tab="top" style="left:4%;top:18%" aria-label="Top"><span id="bubTop"></span></button>
+    <button class="bub" data-tab="bottom" style="left:4%;top:28%" aria-label="Bottom"><span id="bubBottom"></span></button>
+    <button class="bub" data-tab="shoes" style="left:8%;top:38%" aria-label="Shoes"><span id="bubShoes"></span></button>
+    <button class="bub" data-tab="hair" style="right:4%;top:23%" aria-label="Hair"><span id="bubHair"></span></button>
+    <button class="bub" data-tab="powers" style="right:8%;top:34%" aria-label="Powers"><span id="bubPowers"></span></button>
+  </div>
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">SHOP</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="top" role="tab">TOPS</button>
+      <button class="tab" data-tab="bottom" role="tab">BOTTOMS</button>
+      <button class="tab" data-tab="hair" role="tab">HAIR</button>
+      <button class="tab" data-tab="shoes" role="tab">SHOES</button>
+      <button class="tab" data-tab="powers" role="tab">POWERS</button>
+    </div>
+    <div class="items" id="shopItems"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"><small id="toastSmall">NOW ENTERING</small><b id="toastName"></b><span id="toastHe"></span></div>
+<div class="flash" id="flash"></div>
+<div class="err" id="err"><p>The 3D engine couldn't load. Check your connection and reopen the page.</p></div>
+
+<script>setTimeout(function(){ if(!window.__ok) document.getElementById('err').style.display='flex'; }, 9000);</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

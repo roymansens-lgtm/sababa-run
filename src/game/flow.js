@@ -1,0 +1,66 @@
+import { scene } from '../core/scene.js';
+import { movers, world, applyDistrict } from '../world/chunks.js';
+import { traffic, applyTraffic } from '../world/traffic.js';
+import { clearGate } from '../world/gate.js';
+import { G } from './state.js';
+import { audio, thud } from '../audio.js';
+import { $ } from '../ui/dom.js';
+import { owned } from '../shop/catalog.js';
+import { obstacles, spawnRow, resetSpawn } from '../obstacles/spawn.js';
+import { coins, power, clearPower, updatePowerHud } from '../pickups/pickups.js';
+import { applyUpgrades } from '../shop/catalog.js';
+
+const pad3 = n => String(n).padStart(3, '0');
+function updateChips(){}   // cover shows no stats
+updateChips();
+function resetWorld(){
+  world.dist = 0; G.lastD = 0; clearGate();
+  movers.forEach(applyDistrict); traffic.forEach(applyTraffic);
+}
+function reset(){
+  resetWorld();
+  obstacles.forEach(o => scene.remove(o.mesh)); coins.forEach(c => scene.remove(c));
+  obstacles.length = 0; coins.length = 0; resetSpawn(); clearPower(); applyUpgrades();
+  if(owned.has('startShield')){ power.shield = true; updatePowerHud(); }
+  G.lane = 1; G.px = 0; G.py = 0; G.vy = 0; G.slideT = 0; G.speed = 15; G.dist = 0; G.coinCount = 0; G.deadT = 0; G.shake = 0;
+  [-45, -68, -92].forEach(z => spawnRow(z));
+  G.spawnAcc = 0; G.nextGap = 1;
+  $('coins').textContent = 0; $('score').textContent = 0;
+}
+function start(){
+  if(!audio.actx){ try { audio.actx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+  if(audio.actx && audio.actx.state === 'suspended') audio.actx.resume();
+  reset(); G.state = 'run';
+  ['title','over','paused'].forEach(id => $(id).classList.add('hide'));
+  $('hud').classList.add('on');
+}
+function die(){
+  G.state = 'dead'; G.deadT = 0; G.shake = 0.5; thud();
+  const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .7;
+  requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
+  const s = Math.floor(G.dist), isBest = s > G.best;
+  if(isBest){ G.best = s; try { localStorage.setItem('duskline-tlv-best', G.best); } catch(e){} }
+  G.bank += G.coinCount; G.runs++; G.gems += G.gemsRun;
+  try { localStorage.setItem('yalla-gems', G.gems); } catch(e){}
+  try { localStorage.setItem('yalla-bank', G.bank); localStorage.setItem('yalla-runs', G.runs); } catch(e){}
+  $('oRank').textContent = s < 300 ? 'ROOKIE' : s < 700 ? 'JOGGER' : s < 1200 ? 'RUNNER' : s < 2000 ? 'TAYELET PRO' : 'LEGEND';
+  $('oNo').textContent = pad3(G.runs); $('oGems').textContent = G.gemsRun;
+  setTimeout(() => {
+    $('oScore').textContent = s; $('oCoins').textContent = G.coinCount; $('oBest').textContent = G.best;
+    $('newBest').textContent = isBest && s > 0 ? 'NEW BEST!' : '';
+    $('over').classList.remove('hide'); $('hud').classList.remove('on');
+  }, 1000);
+}
+function setPause(p){
+  if(p && G.state === 'run'){ G.state = 'pause'; $('paused').classList.remove('hide'); }
+  else if(!p && G.state === 'pause'){ G.state = 'run'; $('paused').classList.add('hide'); G.last = performance.now(); }
+}
+function showMenu(){
+  resetWorld();
+  obstacles.forEach(o => scene.remove(o.mesh)); coins.forEach(c => scene.remove(c));
+  obstacles.length = 0; coins.length = 0; clearPower(); G.state = 'title'; G.py = 0; G.vy = 0; G.slideT = 0;
+  ['over','paused'].forEach(id => $(id).classList.add('hide'));
+  $('hud').classList.remove('on'); updateChips(); $('title').classList.remove('hide');
+}
+
+export { resetWorld, reset, start, die, setPause, showMenu };
