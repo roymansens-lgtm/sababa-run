@@ -61,6 +61,8 @@ async function capture(url, tag, scenario) {
   await page.addInitScript(s => { if (s.d !== undefined) window.__ONLY_D = s.d; if (s.god) window.__god = true; }, scenario);
   await page.goto(url);
   await page.waitForFunction(() => window.__q && window.__q.length > 0, null, { timeout: 30000 });
+  // CSS animations/transitions run on the real clock, not the fake one; freeze them so captures line up
+  await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
   const shots = [];
@@ -96,8 +98,8 @@ async function capture(url, tag, scenario) {
     { name: 'title' }, { name: 'shop' },
     { name: 'run', frames: 900, every: 150 },
     { name: 'tay', d: 0, god: true, frames: 600, every: 200 },
-    { name: 'roth', d: 1, god: true, frames: 600, every: 200 },
-    { name: 'jaffa', d: 2, god: true, frames: 600, every: 200 },
+    { name: 'roth', d: 1, god: true, frames: 900, every: 300 },
+    { name: 'jaffa', d: 2, god: true, frames: 900, every: 300 },
   ];
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   const report = {};

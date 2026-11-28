@@ -15,7 +15,8 @@ scene.fog = new THREE.Fog(SKY, 38, 125);
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 320);
 camera.position.set(0, 3.4, 7);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xcfd8e6, 1.9));
+const hemiL = new THREE.HemisphereLight(0xffffff, 0xcfd8e6, 1.9);
+scene.add(hemiL);
 const sunL = new THREE.DirectionalLight(0xfff6e8, 2.0);
 sunL.position.set(-6, 12, 4); scene.add(sunL);
 
@@ -27,4 +28,4 @@ function onResize(){
 }
 addEventListener('resize', onResize); onResize();
 
-export { SKY, renderer, scene, camera, sunL };
+export { SKY, renderer, scene, camera, sunL, hemiL };

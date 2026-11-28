@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { SKY, renderer, scene, camera, sunL } from '../core/scene.js';
+import { SKY, scene, camera } from '../core/scene.js';
+import { updateLighting, tagDynamic, castShadows, render } from '../core/lighting.js';
+import { sunDisc } from '../world/sky.js';
 import { rnd } from '../core/helpers.js';
 import { LANES, movers, world, DISTRICTS, districtAt, applyDistrict, foamMat } from '../world/chunks.js';
 import { sceneAnims } from '../world/anims.js';
@@ -18,11 +20,14 @@ import { die } from './flow.js';
 /* ================= loop ================= */
 const lerp = (a, b, k) => a + (b - a) * k;
 const skyCol = new THREE.Color(SKY), tmpCol = new THREE.Color();
+// the original fade state (sky colour, fog far, sun colour); lighting.js blends the district looks on top
+const baseSun = new THREE.Color(0xfff6e8); let baseFar = 125, runnerD = 0;
+const districtOfZ = z => districtAt(world.dist - z);
 let clock = 0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now; clock += dt;
-  if(G.state === 'pause'){ renderer.render(scene, camera); return; }
+  if(G.state === 'pause'){ render(); return; }
 
   const sp = G.state === 'shop' ? 0 : G.state === 'title' ? 7 : G.state === 'run' ? G.speed * (power.boostT > 0 ? 1.6 : 1) : Math.max(0, G.speed * (1 - G.deadT*3));
   const d = sp * dt;
@@ -146,12 +151,14 @@ function frame(now){
   /* district light + banner */
   const curD = districtAt(world.dist);
   tmpCol.setHex(DISTRICTS[curD].sky); skyCol.lerp(tmpCol, Math.min(1, dt*0.5));
-  scene.background.copy(skyCol); scene.fog.color.copy(skyCol);
-  scene.fog.far = lerp(scene.fog.far, DISTRICTS[curD].far, Math.min(1, dt*0.5));
-  tmpCol.setHex(DISTRICTS[curD].sun); sunL.color.lerp(tmpCol, Math.min(1, dt*0.5));
+  baseFar = lerp(baseFar, DISTRICTS[curD].far, Math.min(1, dt*0.5));
+  tmpCol.setHex(DISTRICTS[curD].sun); baseSun.lerp(tmpCol, Math.min(1, dt*0.5));
+  updateLighting(dt, curD, {sky: skyCol, fogFar: baseFar, sunColor: baseSun}, sunDisc);
+  tagDynamic(obstacles, districtOfZ); tagDynamic(coins, districtOfZ); tagDynamic(gemObjs, districtOfZ); tagDynamic(pickups, districtOfZ);
+  if(curD !== runnerD){ runnerD = curD; castShadows(runner.outer, curD === 0); }
   if(G.state === 'run' && curD !== G.lastD){ G.lastD = curD; showToast(curD); }
 
-  renderer.render(scene, camera);
+  render();
 }
 
 /* starts the render loop (the original started it at the very end of the script) */
