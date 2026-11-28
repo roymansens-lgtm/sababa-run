@@ -36,3 +36,7 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/styles/main.css` | All UI styles (moved over unchanged from the original file). |
 | `reference/original/` | The original single-file version, kept for side-by-side comparison. |
 | `tools/split-original.py` | The script that split the original file into these modules. |
+
+## Regression check
+
+`tools/compare.cjs` plays the same scripted run in several versions (fixed randomness, fake clock, same key presses) and screenshots them; `tools/diff.py` compares the screenshots pixel by pixel. See the header of `tools/compare.cjs` for usage.
