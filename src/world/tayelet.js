@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { M, box, put, grp, canvasTex, rnd } from '../core/helpers.js';
 import { LOW, recycle } from './chunks.js';
+import { voxelPalm } from './models/palm.js';
+import { voxelLifeguard } from './models/lifeguard.js';
 
 /* ================= scenery ================= */
 // lifeguard towers
@@ -65,11 +67,11 @@ const hotelMats = [0xfbf5ea, 0xf4e8d8, 0xeef2f4, 0xf6e2cf].map(c => new THREE.Me
 
 /* places Tayelet scenery (order matters: seeded RNG) */
 function buildTayelet(){
-  for(let i=0;i<4;i++){ const l = lifeguard(); l.position.set(-15.5, LOW, 6 - i*45); recycle(l, 180, 14, {d:[0]}); }
+  for(let i=0;i<4;i++){ const l = voxelLifeguard(); l.position.set(-15.5, LOW, 6 - i*45); recycle(l, 180, 14, {d:[0]}); }
   for(let i=0;i<14;i++){ const u = umbrella(); u.position.set(-12 - rnd()*6.5, LOW, 10 - i*12.8 - rnd()*4); recycle(u, 14*12.8, 14, {d:[0]}); }
 
-  for(let i=0;i<PALMS;i++){ const p = fanPalm(8 + rnd()*3); p.position.set(-10.4, LOW, 10 - i*PALM_GAP); recycle(p, PALMS*PALM_GAP, 14, {d:[0]}); }
-  for(let i=0;i<PALMS;i++){ const p = fanPalm(7 + rnd()*3); p.position.set(3.65, 0, 4 - i*PALM_GAP); recycle(p, PALMS*PALM_GAP, 14, {d:[0]}); }
+  for(let i=0;i<PALMS;i++){ const p = voxelPalm(8 + rnd()*3, rnd); p.position.set(-10.4, LOW, 10 - i*PALM_GAP); recycle(p, PALMS*PALM_GAP, 14, {d:[0]}); }
+  for(let i=0;i<PALMS;i++){ const p = voxelPalm(7 + rnd()*3, rnd); p.position.set(3.65, 0, 4 - i*PALM_GAP); recycle(p, PALMS*PALM_GAP, 14, {d:[0]}); }
   for(let i=0;i<9;i++){ const l = lamp(); l.position.set(-4.3, 0, 8 - i*20); recycle(l, 180, 14, {d:[0]}); }
   {
     let z = 12;

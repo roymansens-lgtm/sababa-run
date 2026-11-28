@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sababa Run: model viewer</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font:700 14px system-ui,sans-serif}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+  .lbl{position:fixed;top:14px;padding:6px 12px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<!-- Dev tool: original vs new model under the game's Tayelet lighting.
+     /viewer.html?model=palm | lifeguard     add &turn=1 to spin -->
+<div class="lbl" style="left:14px">ORIGINAL</div><div class="lbl" style="right:14px">NEW VOXEL MODEL</div>
+<script type="module" src="./src/dev/viewer.js"></script>
+</body>
+</html>

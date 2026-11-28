@@ -1,0 +1,61 @@
+# Tayelet models: who builds what
+
+Everything is voxel art. Models built in code use the voxel builder (`src/core/voxel.js`): one merged
+mesh per model, baked corner shading (ambient occlusion), and a coarser far version (LOD).
+Models you make in MagicaVoxel go through the same builder, so they get the same shading and LODs.
+
+## Built in code (by me)
+
+| Model | Used as | Notes |
+| --- | --- | --- |
+| Fan palm | scenery (beach row + street median) | **done**: 5 height variants 7–11 m, LOD |
+| Lifeguard tower | scenery on the sand | **done**: flag, ramp, lifebuoy, LOD |
+| Beach umbrellas + loungers | scenery; lounger is also a jump obstacle | striped canopies, several colourways |
+| Lamp posts | sea wall | |
+| Sitting stairs, wooden deck, sea wall, curbs | ground | chunkier edges and plank detail |
+| Hotels / apartment blocks | skyline on the city side | procedural: balconies, windows, AC units, rooftops, a few heights |
+| City bus, cars, taxi | road traffic | generic, no real operator branding |
+| E-scooter, delivery e-bike, city bike | obstacles | |
+| Matkot paddles + ball | part of the matkot obstacle | |
+| Coin, diamond, power-up icons | pickups | already voxel-style; gets the shading pass |
+| Breakwater rocks | sea | |
+
+## Better made by you in MagicaVoxel
+
+| Model | Why | Size |
+| --- | --- | --- |
+| **The runner** (hero) | The face, hair and personality are where hand-made art shows most. | about 36 voxels tall |
+| People: joggers, beach-goers, riders, matkot players (optional) | I can build a code "voxel person" with colour variety; hand-made ones look better. | about 34–36 voxels tall |
+
+### Runner: how to split it so it can still animate
+The runner is animated by rotating body parts, so make **one `.vox` file per part** (or one file with
+each part as a separate named model in the scene):
+
+`head`, `torso`, `hips`, `upper_arm_L`, `upper_arm_R`, `forearm_L`, `forearm_R` (fist included),
+`thigh_L`, `thigh_R`, `shin_L`, `shin_R` (foot included), plus one file per hair style.
+
+- Put each part's **pivot** (shoulder, elbow, hip, knee, neck) at the part's top-centre.
+- Shop recolouring: use fixed palette slots so I can recolour without new files:
+  slots **1–8 top**, **9–16 bottoms**, **17–24 hair**, **25–32 shoes**, everything else free.
+  (For example, the shop's "Sunny Tee" just repaints slots 1–8.)
+
+## Kenney packs
+Kenney's free (CC0) 3D packs are mostly **smooth low-poly**, not voxel. Mixed into this game they'd
+clash with the voxel look, so I don't recommend them for the Tayelet. If you find a pack you like
+anyway, send it as `.glb` and I'll check how it sits next to the voxel models first.
+
+## File format and scale (for anything you make)
+
+| | MagicaVoxel | Kenney / other |
+| --- | --- | --- |
+| Format | `.vox` (keeps the palette; I load it with three.js's VOX loader) | `.glb` (binary glTF) |
+| Scale | props: **1 voxel = 0.1 m**; characters: **1 voxel = 0.05 m** | real metres (1 unit = 1 m) |
+| Up / front | as MagicaVoxel saves it (Z-up); model's **front facing MagicaVoxel's front view (−Y)**; I convert axes | +Y up, facing +Z |
+| Origin | bottom-centre of the model (where it stands) | same |
+| Size limit | 256 voxels per side (MagicaVoxel's limit) | keep under ~5k triangles |
+| Materials | colours only: glass/metal/emission settings are ignored | single texture atlas or vertex colours |
+
+Reference sizes in the game: runner 1.8 m, lane width 2.2 m, palm 7–11 m, lifeguard tower 6 m to the flag,
+bus 12 m long, car 4 m.
+
+Drop files in `src/assets/models/` with clear names (`runner_head.vox`, `jogger_01.vox` and so on).
