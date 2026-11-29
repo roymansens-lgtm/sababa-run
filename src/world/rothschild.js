@@ -74,7 +74,7 @@ function buildRothschild(){
       const geo = (rnd() < 0.25) ? new THREE.CylinderGeometry(w/2, w/2, h, 24) : new THREE.BoxGeometry(w, h, d);
       scaleUV(geo, w, h);
       const t = new THREE.Mesh(geo, towerMats[(rnd()*4)|0]);
-      t.position.set(side*(30 + rnd()*18), h/2, z - d/2);
+      t.position.set(side*(30 + rnd()*18), h/2, z - d/2); t.userData.noCast = true;   // a tower's shadow would cover the whole street
       recycle(t, 260, 40, {d:[1]});
       z -= d + 10 + rnd()*20;
     }

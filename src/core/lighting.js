@@ -1,8 +1,10 @@
 /* Lighting, shadows, sky, fog and colour grading.
 
-   Each district has a lighting "look". The Tayelet has the new golden-hour look; Rothschild and
-   Jaffa still use the original lighting values until they get their own pass (step 4). Moving
-   between districts blends the looks with the same slow fade the game already used for sky colour.
+   Each district has a lighting "look": the Tayelet a golden late afternoon by the sea, Rothschild a
+   warmer, shadier afternoon under the ficus trees (higher sun, softer sky fill, so the canopy's
+   dappled shadows read on the boulevard). Jaffa still uses the original lighting values until it
+   gets its own pass. Moving between districts blends the looks with the same slow fade the game
+   already used for sky colour.
 
    Render path: RenderPass -> (GTAO ambient occlusion, high quality only) -> GradePass.
    GradePass does the linear -> sRGB conversion the renderer used to do, plus a highlight
@@ -32,8 +34,20 @@ const TAYELET = {
   fog: 0xf7dfc2, fogNear: 34, fogFar: 150,
   skyTop: 0x3f9de8, skyHorizon: 0xffe2bf, sunGlow: 0xffd9a0,
   ao: 0.85,
-  grade: 1,
+  grade: 1, warmth: 0.035, contrast: 0.05, saturation: 0.12, vignette: 0.1,
+  disc: new THREE.Vector3(-175, 34, -185), discColor: 0xffe6b0,             // low over the sea, ahead-left
 };
+const ROTHSCHILD = {
+  sunDir: new THREE.Vector3(-0.5, 0.78, 0.36).normalize(),        // higher afternoon sun from the sea side: short shadows, deep shade under the trees
+  sun: 0xffd09a, sunI: 3.2,
+  hemiSky: 0xcdd9e6, hemiGround: 0xe4cfa6, hemiI: 1.65,           // less sky fill than the Tayelet so sun patches pop; warm bounce keeps the shade from going grey
+  fog: 0xf2d7b2, fogNear: 30, fogFar: 175,
+  skyTop: 0x4f9fe0, skyHorizon: 0xffd8ac, sunGlow: 0xffcf96,
+  ao: 1.0,
+  grade: 1, warmth: 0.045, contrast: 0.07, saturation: 0.1, vignette: 0.14,
+  disc: new THREE.Vector3(-160, 95, -150), discColor: 0xffeccc,
+};
+const LOOKS = [TAYELET, ROTHSCHILD];                               // by district index; districts without a look use the original
 
 /* ---------------- shadows ---------------- */
 renderer.shadowMap.enabled = true;
@@ -121,16 +135,17 @@ function resizeComposer(){
 addEventListener('resize', resizeComposer); resizeComposer();
 
 /* ---------------- shadow casters ----------------
-   Only Tayelet things cast, so Rothschild and Jaffa stay exactly as they were. Recycled scenery
+   Things in districts with a look cast (Tayelet, Rothschild), so Jaffa stays exactly as it was.
+   Objects marked userData.noCast (the glass towers: their shadows would cover the whole street) never cast. Recycled scenery
    keeps its district, and spawned obstacles / pickups never leave the district they spawned in. */
-function castShadows(obj, on = true){ obj.traverse(o => { if (o.isMesh && !o.material.transparent && !o.material.isMeshBasicMaterial) o.castShadow = on; }); }
+function castShadows(obj, on = true){ if (obj.userData.noCast) return; obj.traverse(o => { if (o.isMesh && !o.material.transparent && !o.material.isMeshBasicMaterial) o.castShadow = on; }); }
 function setupStaticShadows(movers, traffic){
   scene.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
   for (const m of movers){
-    if (m.d && m.d.includes(0)) castShadows(m.obj);
-    if (m.byD && m.byD[0]) castShadows(m.byD[0]);
+    if (m.d && m.d.some(d => LOOKS[d])) castShadows(m.obj);
+    if (m.byD) LOOKS.forEach((L, d) => { if (m.byD[d]) castShadows(m.byD[d]); });
   }
-  for (const t of traffic) if (t.d && t.d.includes(0)) castShadows(t.mesh);
+  for (const t of traffic) if (t.d && t.d.some(d => LOOKS[d])) castShadows(t.mesh);
 }
 function tagDynamic(list, districtOfZ){
   for (const it of list){
@@ -138,47 +153,60 @@ function tagDynamic(list, districtOfZ){
     if (obj.userData.shadowTagged) continue;
     obj.userData.shadowTagged = true;
     obj.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
-    if (districtOfZ(obj.position.z) === 0) castShadows(obj);
+    if (LOOKS[districtOfZ(obj.position.z)]) castShadows(obj);
   }
 }
 
 /* ---------------- per-frame blend ---------------- */
-let tk = 1;                       // 1 = full Tayelet look; the game starts on the Tayelet
-const SUN_DISC_TAYELET = new THREE.Vector3(-175, 34, -185);   // low over the sea, ahead-left
-const cA = new THREE.Color(), cB = new THREE.Color(), vA = new THREE.Vector3();
+const W = LOOKS.map((L, d) => (d === 0 ? 1 : 0));   // how much of each look is showing; the game starts on the Tayelet
+const cA = new THREE.Color(), cB = new THREE.Color(), vA = new THREE.Vector3(), vB = new THREE.Vector3();
+/* weighted mix of the looks (weights sum to 1) */
+const mixN = (key, w) => LOOKS.reduce((a, L, d) => a + L[key] * w[d], 0);
+const mixC = (key, w, out) => { out.setRGB(0, 0, 0); LOOKS.forEach((L, d) => { if (w[d]) out.add(cB.setHex(L[key]).multiplyScalar(w[d])); }); return out; };
+const mixV = (key, w, out) => { out.set(0, 0, 0); LOOKS.forEach((L, d) => out.addScaledVector(L[key], w[d])); return out; };
 /* base: the values the original code computed this frame (sky colour, fog far, sun colour) */
 function updateLighting(dt, curD, base, sunDisc){
-  tk += ((curD === 0 ? 1 : 0) - tk) * Math.min(1, dt * 0.5);
-  const k = tk < 0.002 ? 0 : tk > 0.998 ? 1 : tk;   // snap the tails so a faded-out look is exactly the original
+  LOOKS.forEach((L, d) => { W[d] += ((curD === d ? 1 : 0) - W[d]) * Math.min(1, dt * 0.5); });
+  let sum = W.reduce((a, b) => a + b, 0);
+  const k = sum < 0.002 ? 0 : sum > 0.998 ? 1 : sum;   // snap the tails so a faded-out look is exactly the original
+  const w = W.map(x => (sum > 0 ? x / sum : 0));      // the looks' mix, normalised
   direct = k === 0;
   skyDome.visible = !direct;
+  if (direct) w.fill(0), w[0] = 1;                    // any look will do: k = 0 below
 
-  cA.copy(base.sky).lerp(cB.setHex(TAYELET.fog), k);
+  cA.copy(base.sky).lerp(mixC('fog', w, vColor), k);
   scene.background.copy(cA); scene.fog.color.copy(cA);
-  scene.fog.near = THREE.MathUtils.lerp(38, TAYELET.fogNear, k);
-  scene.fog.far = THREE.MathUtils.lerp(base.fogFar, TAYELET.fogFar, k);
+  scene.fog.near = THREE.MathUtils.lerp(38, mixN('fogNear', w), k);
+  scene.fog.far = THREE.MathUtils.lerp(base.fogFar, mixN('fogFar', w), k);
 
-  sunL.color.copy(base.sunColor).lerp(cB.setHex(TAYELET.sun), k);
-  sunL.intensity = THREE.MathUtils.lerp(2.0, TAYELET.sunI, k);
-  vA.copy(ORIGINAL_SUN_POS).normalize().lerp(TAYELET.sunDir, k).normalize();
+  sunL.color.copy(base.sunColor).lerp(mixC('sun', w, vColor), k);
+  sunL.intensity = THREE.MathUtils.lerp(2.0, mixN('sunI', w), k);
+  vA.copy(ORIGINAL_SUN_POS).normalize().lerp(mixV('sunDir', w, vB).normalize(), k).normalize();
   sunL.position.copy(SHADOW_CENTER).addScaledVector(vA, 70);
-  hemiL.color.setHex(0xffffff).lerp(cB.setHex(TAYELET.hemiSky), k);
-  hemiL.groundColor.setHex(0xcfd8e6).lerp(cB.setHex(TAYELET.hemiGround), k);
-  hemiL.intensity = THREE.MathUtils.lerp(1.9, TAYELET.hemiI, k);
+  hemiL.color.setHex(0xffffff).lerp(mixC('hemiSky', w, vColor), k);
+  hemiL.groundColor.setHex(0xcfd8e6).lerp(mixC('hemiGround', w, vColor), k);
+  hemiL.intensity = THREE.MathUtils.lerp(1.9, mixN('hemiI', w), k);
 
+  const disc = mixV('disc', w, vB);
   skyMat.uniforms.flatSky.value.copy(base.sky);
   skyMat.uniforms.k.value = k;
-  skyMat.uniforms.sunDir.value.copy(SUN_DISC_TAYELET).normalize();
+  skyMat.uniforms.top.value.copy(mixC('skyTop', w, vColor));
+  skyMat.uniforms.horizon.value.copy(mixC('skyHorizon', w, vColor));
+  skyMat.uniforms.glow.value.copy(mixC('sunGlow', w, vColor));
+  skyMat.uniforms.sunDir.value.copy(disc).normalize();
   skyDome.position.copy(camera.position);
-  if (sunDisc){                                   // the visible sun sinks toward the sea and warms up
-    sunDisc.position.set(-70, 60, -190).lerp(SUN_DISC_TAYELET, k);
+  if (sunDisc){                                   // the visible sun moves with the look and warms up
+    sunDisc.position.set(-70, 60, -190).lerp(disc, k);
     sunDisc.lookAt(0, 0, 0);
-    sunDisc.material.color.setHex(0xfffbe8).lerp(cB.setHex(0xffe6b0), k);
+    sunDisc.material.color.setHex(0xfffbe8).lerp(mixC('discColor', w, vColor), k);
   }
 
-  gradePass.uniforms.k.value = TAYELET.grade * k;
-  if (aoPass){ aoPass.blendIntensity = TAYELET.ao * k; aoPass.enabled = k > 0.01; }
+  const U = gradePass.uniforms;
+  U.k.value = mixN('grade', w) * k;
+  for (const key of ['warmth', 'contrast', 'saturation', 'vignette']) U[key].value = mixN(key, w);
+  if (aoPass){ aoPass.blendIntensity = mixN('ao', w) * k; aoPass.enabled = k > 0.01; }
 }
+const vColor = new THREE.Color();
 
 /* With the Tayelet look fully faded out, render straight to the screen exactly like the original
    (same anti-aliasing, same blending of see-through things like the blob shadow and foam), which
