@@ -15,8 +15,8 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 | Sitting stairs, wooden deck, sea wall, curbs | ground | chunkier edges and plank detail |
 | Hotels / apartment blocks | skyline on the city side | procedural: balconies, windows, AC units, rooftops, a few heights |
 | City bus, cars, taxi | road traffic | generic, no real operator branding |
-| E-scooter, delivery e-bike, city bike | obstacles | city bike done; e-bike and scooters **in review** (with voxel riders) |
-| Matkot paddles + ball | part of the matkot obstacle | |
+| E-scooter, delivery e-bike, city bike | obstacles | done (with voxel riders) |
+| Matkot paddles + ball | part of the matkot obstacle | paddle done (`paddle.js`, 0.05 m); **in review** |
 | Coin, diamond, power-up icons | pickups | already voxel-style; gets the shading pass |
 | Breakwater rocks | sea | |
 
@@ -25,7 +25,7 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 | Model | Why | Size |
 | --- | --- | --- |
 | **The runner** (hero) | **Now built in code** (in review) from the cover art. A hand-made MagicaVoxel version can still replace it later, using the part split below. | about 40 voxels tall at 0.05 m |
-| People: joggers, beach-goers, riders, matkot players (optional) | Now built in code with the runner's builder (joggers and cyclists in review); hand-made ones can still replace them. | about 40 voxels tall at 0.05 m |
+| People: joggers, beach-goers, riders, matkot players (optional) | Now built in code with the runner's builder (joggers, cyclists, riders done; beach-goers and pétanque players in review: swimwear, bare feet, bald / kova tembel, static ones baked into one mesh); hand-made ones can still replace them. | about 40 voxels tall at 0.05 m |
 
 ### Runner: how to split it so it can still animate
 The runner is animated by rotating body parts, so make **one `.vox` file per part** (or one file with

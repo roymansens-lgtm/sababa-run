@@ -1,4 +1,4 @@
-/* Voxel people for the street: joggers, cyclists (and later beach-goers).
+/* Voxel people for the street and the beach: joggers, cyclists, couriers, beach-goers, pétanque players.
    Same builder and rig as the runner (src/player/runner.js), so they follow the style guide and
    can use the runner's poses. Looks are varied (skin, hair, face, outfit) but never the runner's
    own: no grin, no tattoo sleeve.
@@ -7,7 +7,9 @@
    world and obstacle sequence stay exactly the same. */
 import * as THREE from 'three';
 import { buildVoxelRunner, applyPose, RUNNER_BASE } from '../../player/runner.js';
-import { seeded } from '../../core/voxel.js';
+import { voxelPaddle, PADDLE_CENTRE } from './paddle.js';
+import { seeded, voxelMesh, mergeVoxelGeometries } from '../../core/voxel.js';
+import { rnd } from '../../core/helpers.js';
 
 const SKINS = [0x6e4430, 0x8f5a3c, 0xa86d48, 0xc98a5e, 0xd9a07a, 0xe8c1a0, 0xf0d2b6];
 const HAIR_DARK = [0x1a1410, 0x2b1c14, 0x3b2516, 0x5a3a22];
@@ -77,6 +79,113 @@ function courierLook(a, shirtColors){
     bottom: { kind: 'leggings', color: pants, band: mix(pants, 0x000000, 0.3) }, shoes: { kind: 'sneaker', up, sole } };
 }
 
+/* the random draws the old box person() made (skin, top, bottom, hair; a draw is skipped when the
+   caller fixed that piece), so swapping the model keeps the seeded world identical */
+function draws(opts = {}){
+  const s = rnd(), t = opts.top === undefined ? rnd() : 0.5, b = opts.bottom === undefined ? rnd() : 0.5, h = opts.hair === undefined ? rnd() : 0.5;
+  return { s, t, b, h };
+}
+
+const SWIM = [0xe2553b, 0xf3a33a, 0x2aa6c4, 0xff7aa8, 0x2fb5a8, 0xf6c445, 0x3a4fb8, 0x26262c, 0xfbf5ea, 0x9be22d];
+const FLIP = [0x2aa6c4, 0xff7aa8, 0xf6c445, 0x26262c, 0x9be22d];
+const sandal = r => ({ kind: 'sandal', up: at(FLIP, r), sole: at([0x2e1d15, 0xfbf5ea, 0x26262c], r) });
+
+/* beach-goer: swimwear and bare feet (bare = the old figure's shirtless flag), or summer clothes */
+function beachLook(d, bare, shirtColors){
+  const r = seeded(seedOf(d.s, d.t, d.b, d.h)), fem = r() < 0.5;
+  const hair = hairFor(r, fem), skin = SKINS[(d.s * SKINS.length) | 0];
+  const sw = at(SWIM, r);
+  let top, bottom, shoes;
+  if (bare){
+    if (fem){
+      const one = r() < 0.3;
+      top = { kind: one ? 'swimsuit' : 'bikini', color: sw };
+      bottom = { kind: 'bikini', color: one || r() < 0.6 ? sw : at(SWIM, r) };
+    } else {
+      top = { kind: 'bare', color: skin };
+      bottom = { kind: 'trunks', color: sw, band: mix(sw, 0x000000, 0.2), stripe: r() < 0.5 ? at(SWIM.filter(c => c !== sw), r) : undefined };
+    }
+    shoes = r() < 0.7 ? { kind: 'bare' } : sandal(r);
+  } else {
+    top = { kind: fem ? at(['tee', 'tank', 'crop'], r) : at(['tee', 'tee', 'tank'], r), color: shirtColors[(d.t * shirtColors.length) | 0] };
+    const bcol = [0x2a1d33, 0x2a6f9e, 0xe2553b, 0x1f9d6b, 0xe8e2d6, 0x7fa6d6][(d.b * 6) | 0];
+    bottom = { kind: 'shorts', color: bcol, band: mix(bcol, 0x000000, 0.2) };
+    shoes = sandal(r);
+  }
+  return { skin, hair, face: faceFor(r, fem, hair, { glasses: r() < 0.35 }), top, bottom, shoes };
+}
+
+/* pétanque regular: grey hair (the colour the obstacle always used), bald or a kova tembel,
+   polo and shorts, sandals (sometimes with socks) */
+function elderLook(d, hairColor, shirtColors, avoid = null){
+  const r = seeded(seedOf(d.s, d.t, d.b, 0.53)), fem = r() < 0.35;
+  const hair = { kind: fem ? at(['short', 'bun', 'short'], r) : at(['bald', 'bald', 'tembel', 'short', 'cap'], r), color: hairColor,
+    cap: mix(hairColor, 0x000000, 0.12), capColor: at([0xf1ead8, 0xe8dcc0, 0xfbf5ea], r), tie: 0x2a3550 };
+  if (hair.kind === 'cap') hair.capColor = at([0x2a3550, 0xfbf5ea, 0x2aa6c4], r);
+  const face = faceFor(r, fem, hair, { glasses: r() < 0.5 });
+  if (!fem){ face.beard = at(['none', 'stubble', 'short', 'short'], r); face.beardColor = mix(hairColor, 0x8a8580, 0.3); }
+  const SHIRTS = [0xfbf5ea, 0x8fb8d8, 0xe8d8a8, 0x2aa6c4, 0xd86a5a, 0xf3a33a];
+  let shirt = SHIRTS[(d.t * 6) | 0];
+  if (avoid && avoid.has(shirt)) shirt = SHIRTS.find(c => !avoid.has(c));
+  if (avoid) avoid.add(shirt);
+  const top = { kind: fem ? 'tee' : 'polo', color: shirt };
+  const bcol = [0xd8c8a8, 0x2a3550, 0xb8a888, 0x6b7a4a][(d.b * 4) | 0];
+  const bottom = fem ? { kind: 'capri', color: bcol, band: mix(bcol, 0x000000, 0.25) } : { kind: 'shorts', color: bcol, band: mix(bcol, 0x000000, 0.2) };
+  const shoes = { kind: 'sandal', up: at([0x4a2f22, 0x8a6a4c, 0x26262c], r), sole: 0x2e1d15, socks: !fem && r() < 0.4 ? 0xfbf5ea : undefined };
+  return { skin: SKINS[(d.s * SKINS.length) | 0], hair, face, top, bottom, shoes };
+}
+
+/* bake a posed person into one mesh (one draw call). Meshes under the groups in keep stay live,
+   so an arm can still swing */
+function bakePerson(p, keep = []){
+  p.outer.updateMatrixWorld(true);
+  const inv = p.outer.matrixWorld.clone().invert(), kept = new Set(), list = [], drop = [];
+  for (const k of keep) k.traverse(o => kept.add(o));
+  p.outer.traverse(o => {
+    if (!o.isMesh || kept.has(o)) return;
+    list.push(o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); drop.push(o);
+  });
+  for (const o of drop) o.parent.remove(o);
+  p.outer.add(voxelMesh(mergeVoxelGeometries(list)));
+  return p;
+}
+
+/* poses for the beach and the pétanque court (runner rig channels on top of RUNNER_BASE) */
+const POSES = {
+  stand:   { shRz: -0.08, shLz: 0.08, elR: -0.15, elL: -0.15 },
+  chat:    { hipR: -0.06, kneeR: 0.12, shLx: -0.6, elL: -0.9, shRz: -0.08, elR: -0.2, headX: 0.05 },
+  ready:   { hipsY: 0.97, hipR: -0.18, kneeR: 0.35, ankR: -0.15, hipL: 0.12, kneeL: 0.25, ankL: -0.1, spineX: 0.12, headX: -0.12,
+             shRx: -0.5, shRz: -0.15, elR: -1.1, shLx: -0.3, shLz: 0.25, elL: -0.6 },
+  lieBack: { shRz: -0.18, shLz: 0.18, elR: -0.1, elL: -0.1, ankR: 0.5, ankL: 0.5 },
+  lieRest: { shRx: -2.8, shRz: -0.45, elR: -2.1, shLx: -2.8, shLz: 0.45, elL: -2.1, hipL: -0.7, kneeL: 1.35, ankL: -0.5, ankR: 0.5 },
+  throw:   { hipsY: 0.9, spineX: 0.45, headX: -0.35, hipR: -0.75, kneeR: 1.0, ankR: -0.2, hipL: 0.3, kneeL: 0.35, ankL: 0.05,
+             shRx: -0.85, shRz: -0.1, elR: -0.15, shLx: 0.35, shLz: 0.35, elL: -0.5 },
+  watch:   { spineX: 0.1, headX: 0.05, shRx: 0.25, shRz: 0.12, elR: -0.7, shLx: 0.25, shLz: -0.12, elL: -0.7 },
+};
+function posed(look, pose){
+  const p = buildVoxelRunner();
+  p.applyStyle(look);
+  applyPose(p, { ...RUNNER_BASE, ...POSES[pose] }, 1);
+  return p;
+}
+/* matkot paddle in the right hand, blade kept upright facing the partner whatever the arm does */
+function holdPaddle(p, color){
+  const pad = voxelPaddle(color), el = p.arms.R.el, sh = p.arms.R.sh;
+  pad.position.set(0, -0.36, 0); pad.rotation.y = 0.6; el.add(pad);   // wrist cocked: the face shows, not just the edge
+  const aim = () => { pad.rotation.x = Math.PI - (sh.rotation.x + el.rotation.x); };
+  aim(); p.paddle = pad; p.aim = aim;
+  return p;
+}
+/* where the ball meets this person's paddle, in the coordinates of group g */
+function paddleSpot(p, g){
+  g.updateMatrixWorld(true);
+  return g.worldToLocal(p.paddle.localToWorld(new THREE.Vector3(0, PADDLE_CENTRE, 0.06)));
+}
+/* swing the paddle arm: k = 0 (waiting) .. 1 (hitting) */
+function swing(p, k){
+  p.J.shRx[0].x = -0.5 - k * 0.45; p.J.elR[0].x = -1.1 + k * 0.35; p.aim();
+}
+
 function buildPerson(look){
   const p = buildVoxelRunner();
   p.applyStyle(look);
@@ -84,4 +193,4 @@ function buildPerson(look){
   return p;
 }
 
-export { joggerLook, cyclistLook, courierLook, buildPerson, SKINS };
+export { POSES, posed, holdPaddle, paddleSpot, swing, joggerLook, cyclistLook, courierLook, beachLook, elderLook, draws, bakePerson, buildPerson, SKINS };

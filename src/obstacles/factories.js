@@ -4,7 +4,7 @@ import { person, paddle, skinTones, shirtColors } from '../world/people.js';
 import { ficusBark, ficusLeaf, leafGeo, rothKiosk } from '../world/rothschild.js';
 import { rug } from '../world/jaffa.js';
 import { makeMotorbike } from '../world/traffic.js';
-import { buildPerson, joggerLook, cyclistLook, courierLook } from '../world/models/npc.js';
+import { buildPerson, joggerLook, cyclistLook, courierLook, beachLook, elderLook, draws, posed, bakePerson, holdPaddle, paddleSpot, swing } from '../world/models/npc.js';
 import { voxelBike, voxelEbike, PEDAL } from '../world/models/bike.js';
 import { voxelScooter } from '../world/models/scooter.js';
 import { runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
@@ -54,18 +54,21 @@ function makeLounger(){
 // matkot rally across the lane: slide under the ball
 function makeMatkot(){
   const g = new THREE.Group();
-  const a = person({bare: rnd() < 0.5}), b = person({bare: rnd() < 0.5});
-  a.g.position.set(-0.95, 0, 0); a.g.rotation.y = Math.PI/2;
-  b.g.position.set(0.95, 0, 0); b.g.rotation.y = -Math.PI/2;
-  g.add(a.g); g.add(b.g);
-  a.armR.rotation.x = -1.9; b.armR.rotation.x = -1.9;
-  paddle(a.armR, 0x2aa6c4); paddle(b.armR, 0xe2553b);
+  const bareA = rnd() < 0.5, da = draws(), bareB = rnd() < 0.5, db = draws();      // same draws, same order as the old figures
+  const a = holdPaddle(posed(beachLook(da, bareA, shirtColors), 'ready'), 0x2aa6c4);
+  const b = holdPaddle(posed(beachLook(db, bareB, shirtColors), 'ready'), 0xe2553b);
+  a.outer.position.set(-0.95, 0, 0); a.outer.rotation.y = Math.PI/2;
+  b.outer.position.set(0.95, 0, 0); b.outer.rotation.y = -Math.PI/2;
+  g.add(a.outer); g.add(b.outer);
+  const A = paddleSpot(a, g), B = paddleSpot(b, g), mid = new THREE.Vector3().lerpVectors(A, B, 0.5);
+  bakePerson(a, [a.arms.R.sh]); bakePerson(b, [b.arms.R.sh]);
   const ball = put(g, new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 9), M(0xf6e05a, 0.5)), 0, 1.5, 0);
-  const trail = put(g, box(1.6, 0.05, 0.05, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.45})), 0, 1.5, 0);
+  const trail = put(g, box(1.6, 0.05, 0.05, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.45})), mid.x, mid.y, mid.z);
+  trail.scale.x = A.distanceTo(B) / 1.6; trail.rotation.y = -Math.atan2(B.z - A.z, B.x - A.x);
   return {mesh:g, kind:'high', len:0.4, anim:(t) => {
     const k = Math.sin(t*4.5);
-    ball.position.x = k*0.82; ball.position.y = 1.5 + (1 - k*k)*0.18;
-    a.armR.rotation.z = Math.max(0, -k)*0.6; b.armR.rotation.z = -Math.max(0, k)*0.6;
+    ball.position.lerpVectors(A, B, (k + 1) / 2); ball.position.y += (1 - k*k)*0.18;
+    swing(a, Math.max(0, -k)); swing(b, Math.max(0, k));
     trail.material.opacity = 0.3 + Math.abs(k)*0.2;
   }};
 }
@@ -115,9 +118,11 @@ function makeCyclist(){
 // pétanque players with their steel balls
 function makePetanque(){
   const g = new THREE.Group();
-  const a = person({hair:0xd8d8d8}), b = person({hair:0xbfbfbf});
-  a.g.position.set(-0.45, 0, 0.2); a.g.rotation.y = 0.5; a.g.rotation.x = 0.25; a.armR.rotation.x = -0.9;
-  b.g.position.set(0.5, 0, -0.3); b.g.rotation.y = -0.4; g.add(a.g); g.add(b.g);
+  const worn = new Set();                                                                     // the two never wear the same colour
+  const a = bakePerson(posed(elderLook(draws({hair:1}), 0xd8d8d8, shirtColors, worn), 'throw'));   // 3 draws each, as before
+  const b = bakePerson(posed(elderLook(draws({hair:1}), 0xbfbfbf, shirtColors, worn), 'watch'));
+  a.outer.position.set(-0.45, 0, 0.2); a.outer.rotation.y = 0.5;
+  b.outer.position.set(0.5, 0, -0.3); b.outer.rotation.y = -0.4; g.add(a.outer); g.add(b.outer);
   const steel = M(0xb8bcc2, 0.25, 0.9);
   for(const [x, z] of [[-0.2, 0.7], [0.15, 0.85], [0.35, 0.55], [0.0, 1.0]]) put(g, new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), steel), x, 0.06, z);
   put(g, new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), M(0xd9a050, 0.7)), 0.05, 0.03, 0.75);

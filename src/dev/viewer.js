@@ -9,7 +9,9 @@ import { voxelLifeguard } from '../world/models/lifeguard.js';
 import { buildVoxelRunner, runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
 import { buildVoxelRunner as buildOldRunner } from './runner_old.js';
 import { styleOf, equip, SHOP } from '../shop/catalog.js';
-import { makeJogger, makeCyclist, makeJoggerGroup, makeEbike, makeScooter, makeScooterRider } from '../obstacles/factories.js';
+import { makeJogger, makeCyclist, makeJoggerGroup, makeEbike, makeScooter, makeScooterRider, makeMatkot, makePetanque } from '../obstacles/factories.js';
+import { beachGroup } from '../world/beach.js';
+import { sceneAnims } from '../world/anims.js';
 import { joggerLook, cyclistLook, buildPerson } from '../world/models/npc.js';
 import { shirtColors } from '../world/people.js';
 
@@ -48,6 +50,21 @@ if (which === 'npc'){
       const d = makeScooter(); place(d.mesh, -0.8, 0.6, 0.3);
       for (let i = 0; i < 2; i++){ const u = makeScooterRider(); place(u.mesh, 0.7 + i * 1.3, -0.3 - 0.3 * i, 0.6); }
     }
+  } else if (view === 'matkot'){              // matkot rally obstacle (two of them) next to the runner
+    applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -2.6, 0.8, 0.3);
+    for (let i = 0; i < 2; i++){ const m = makeMatkot(); m.anim(t * 2 + i * 0.5); place(m.mesh, -0.2 + i * 2.6, -0.8 * i, 0.35); }
+  } else if (view === 'petanque'){
+    applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -2.4, 0.6, 0.3);
+    for (let i = 0; i < 3; i++){ const m = makePetanque(); place(m.mesh, -0.9 + i * 1.6, -0.5 * (i % 2), 0); }
+  } else if (view === 'beach'){                // sunbathers, chatting, strolling (scenery), at game scale
+    applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -3.0, 0.8, 0.3);
+    const B = [[0, -1.4, 0, 0.3], [1, 1.1, 0.3, 0.2], [3, 2.9, 0.6, -0.4], [1, 4.0, -1.5, -0.5], [3, -2.0, -1.2, 0.4], [0, 4.6, 1.2, 0.0]];
+    for (const [k, x, z, ry] of B){ const g = beachGroup(k); place(g, x, z, ry); }
+    for (const f of sceneAnims) f(t);
+  } else if (view === 'rally'){                // matkot on the sand (scenery)
+    applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -1.6, 0.8, 0.4);
+    const g = beachGroup(2); place(g, 0.4, -0.5, Math.PI / 2 - 0.25);
+    for (const f of sceneAnims) f(t);
   } else if (view === 'clubs'){                // running clubs: every member in a different shirt colour
     applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -3.2, 1.5, 0);
     for (let i = 0; i < 4; i++){ const c = makeJoggerGroup(); c.anim(t * 7 + i); place(c.mesh, -2.4 + i * 1.7, -0.5 * (i % 2), 0); }
@@ -58,7 +75,7 @@ if (which === 'npc'){
     applyPose(runner, view === 'faces' ? { ...RUNNER_BASE } : runnerPose('run', 1.1, 0), 1); place(runner.outer, -2.6, 0.3, 0.2);
     for (let i = 0; i < 6; i++){ const j = makeJogger(); j.anim(t * 7 + i * 1.3); if (view === 'faces') applyPose(j.mesh.userData.person, { ...RUNNER_BASE }, 1); place(j.mesh, -1.5 + i * 0.95, -0.2 * (i % 2), 0.15); items.push(j); }
   }
-  const CAM = { heads: [[0.6, 1.8, 3.6], [0.6, 1.5, 0]], ebike: [[0.2, 1.9, 5.4], [0.2, 0.95, 0]], scooters: [[0, 1.9, 5.6], [0, 0.8, 0]], clubs: [[0, 2.2, 7.5], [0, 1.0, 0]], joggers: [[0, 1.6, 6.2], [0, 1.0, 0]], faces: [[-0.6, 1.85, 3.0], [-0.6, 1.6, 0]], cyclists: [[0.3, 1.9, 6.0], [0.3, 1.0, 0]],
+  const CAM = { matkot: [[0.6, 2.0, 5.6], [0.6, 1.1, 0]], petanque: [[0.2, 1.9, 5.0], [0.2, 0.9, 0]], beach: [[0.8, 3.2, 7.8], [0.8, 0.6, 0]], rally: [[0, 2.2, 6.4], [0, 1.1, 0]], heads: [[0.6, 1.8, 3.6], [0.6, 1.5, 0]], ebike: [[0.2, 1.9, 5.4], [0.2, 0.95, 0]], scooters: [[0, 1.9, 5.6], [0, 0.8, 0]], clubs: [[0, 2.2, 7.5], [0, 1.0, 0]], joggers: [[0, 1.6, 6.2], [0, 1.0, 0]], faces: [[-0.6, 1.85, 3.0], [-0.6, 1.6, 0]], cyclists: [[0.3, 1.9, 6.0], [0.3, 1.0, 0]],
                 run: [[0, 1.6, 6.2], [0, 1.0, 0]] }[view];
   SETUPS.npc = { make: [], gap: 0, cam: CAM[0], look: CAM[1] };
 }

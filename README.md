@@ -36,8 +36,8 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/game/` | Shared state `G`, game flow (start, die, pause, menu), input, and the main loop. |
 | `src/styles/main.css` | All UI styles (moved over unchanged from the original file). |
 | `src/core/voxel.js` | Voxel model builder: merged mesh per model, baked corner shading, coarser far versions (LOD). |
-| `src/world/models/` | Voxel models: palm, lifeguard tower, city bike and delivery e-bike (`bike.js`), shared e-scooter, and `npc.js` (looks for joggers, cyclists, couriers and scooter riders, built with the runner's builder and rig). |
-| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`, `runner&view=front|side|back|face|run|wide`, `outfits`, `npc&view=joggers|faces|cyclists|heads|clubs|ebike|scooters`; add `&turn=1` to spin). |
+| `src/world/models/` | Voxel models: palm, lifeguard tower, city bike and delivery e-bike (`bike.js`), shared e-scooter, matkot paddle, and `npc.js` (looks and poses for joggers, cyclists, couriers, scooter riders, beach-goers and pétanque players, built with the runner's builder and rig; people who never move are baked into one mesh). |
+| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`, `runner&view=front|side|back|face|run|wide`, `outfits`, `npc&view=joggers|faces|cyclists|heads|clubs|ebike|scooters|matkot|rally|beach|petanque`; add `&turn=1` to spin). |
 | `docs/MODELS.md` | Which models are built in code and which to make in MagicaVoxel, with format and scale. |
 | `reference/original/` | The original single-file version, kept for side-by-side comparison. |
 | `tools/split-original.py` | The script that split the original file into these modules. |
