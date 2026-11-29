@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { box, put, grp, canvasTex } from '../core/helpers.js';
+import { grp } from '../core/helpers.js';
+import { VoxelModel, voxelMesh } from '../core/voxel.js';
 
 const RUNNER_BASE = {hipsY:1.0, rootRX:0, spineX:0, headX:0, shRx:0, shRz:-0.12, elR:-0.2, shLx:0, shLz:0.12, elL:-0.2,
   hipR:0, kneeR:0, ankR:0, hipL:0, kneeL:0, ankL:0};
@@ -28,95 +29,216 @@ function runnerPose(state, phase, airK){
   }
   return p;
 }
-/* ================= voxel runner (cubes only, matches the cover) ================= */
-function buildVoxelRunner(){
-  const mat = (c, r=0.85) => new THREE.MeshStandardMaterial({color:c, roughness:r, flatShading:true});
-  const skin = mat(0xd9965f), skinD = mat(0xb7764a), stub = mat(0x8a5a3c), ink = mat(0x161210), white = mat(0xffffff), mouth = mat(0x6b1e1e), brow = mat(0x2b1c14);
-  const topMat = mat(0xf4efe6), topShade = mat(0xdcd6cc);
-  const botMat = mat(0x7fa6d6), botBand = mat(0x5b80b0), cuffMat = mat(0xa9c6ea);
-  const capMat = mat(0x4a3428);
-  const hairMats = [mat(0x2b1c14), mat(0x3a271c), mat(0x24170f)];
-  const solMat = mat(0x2e1d15), upMat = mat(0x6b4429), shoeUp = mat(0xffffff), shoeSole = mat(0xdddddd);
-  const pxTex = (w, h, rows, pal) => { const t = canvasTex(w, h, g => { rows.forEach((row, y) => [...row].forEach((ch, x) => { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); })); });
-    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; return t; };
-  const tatPal = {'.':'#d9965f', 'k':'#161210'};
-  const foreTat = new THREE.MeshStandardMaterial({roughness:0.85, flatShading:true, map:pxTex(8, 12, [
-    'kkkkkkkk','........','.k.kk.k.','kk.kk.kk','.k.kk.k.','........','k.k..k.k','.kkkkkk.','k.k..k.k','........','kkkkkkkk','........'], tatPal)});
-  const upperTat = new THREE.MeshStandardMaterial({roughness:0.85, flatShading:true, map:pxTex(8, 10, [
-    '..kkkk..','.k....k.','k.kkkk.k','k.k..k.k','k.kkkk.k','.k....k.','..kkkk..','........','kkkkkkkk','k.k.k.k.'], tatPal)});
-  const B = (parent, w, h, d, m, x=0, y=0, z=0) => put(parent, box(w, h, d, m), x, y, z);
+/* ================= voxel runner =================
+   Built to the style guide (README): character grid 0.05 m (20 voxels per metre), one merged voxel mesh
+   per body part with baked AO and ±3.5% colour jitter, one shared material.
+   The rig is unchanged: same groups, pivots and 16 joint channels (J), so every pose still works.
+   Look: curly dark hair, short beard, tan skin, tattoo sleeve on the right arm, white tee,
+   light denim shorts, brown sandals (the cover art). Outfits from the shop rebuild only the
+   affected parts; every built part is cached, so switching back and forth costs nothing. */
+const S = 0.05;
+const SKIN = 0xd9965f, SKIN_D = 0xb7764a, SKIN_L = 0xe2a66f, MOUTH = 0x6b1e1e, TEETH = 0xfbf5ea, EYE = 0x1d1a1f;
+const BEARD = [0x2b1c14, 0x3a271c, 0x24170f], INK = 0x1d2230, GOLD = 0xc9a24a;
+const DENIM = [0x7fa6d6, 0x6d93c4, 0x8db3e0], DENIM_BAND = 0x5b80b0, DENIM_CUFF = 0xa9c6ea;
+const LEG_STRIPE = { black: 0x9be22d, pink: 0xffb3d9 };
 
+const h3 = (x, y, z) => { const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return h - Math.floor(h); };
+const pick = (list, x, y, z) => list[Math.floor(h3(x, y, z) * list.length) % list.length];
+const mul = (hex, f) => { const c = new THREE.Color(hex).multiplyScalar(f); return (Math.min(255, c.r * 255 | 0) << 16) | (Math.min(255, c.g * 255 | 0) << 8) | Math.min(255, c.b * 255 | 0); };
+const tones = hex => [hex, mul(hex, 0.94), mul(hex, 1.04)];
+const bottomColor = B => B.kind === 'jeans' ? DENIM[0] : B.kind === 'leggings' ? (B.tex === 'black' ? 0x26262c : 0xff2e93) : B.color;
+
+/* build and move a part so its joint pivot is at the origin; (cx, cz) = voxel-space x/z centre */
+function finish(m, cx = 0, cz = 0){
+  const g = m.build({ jitter: 0.035 });
+  g.translate(-cx * S, 0, -cz * S);
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  return g;
+}
+
+/* tattoo sleeve: mostly ink, broken by skin rings and spiralling skin lines, wrapped around a 3×3 arm.
+   gy = row counted up from the wrist (forearm and upper arm share one pattern) */
+function inked(x, z, gy){
+  if (Math.abs(x) < 1 && Math.abs(z) < 1) return false;
+  if (gy < 1) return false;                                              // clean wrist
+  const p = Math.round((Math.atan2(z, x) + Math.PI) / (Math.PI / 4)) % 8;
+  if (gy % 5 === 0) return false;                                        // skin rings between motifs
+  return (p + gy) % 4 !== 0;                                             // dark sleeve with spiralling skin lines
+}
+
+const PARTS = {
+  head(st){
+    const H = st.hair, m = new VoxelModel(S);
+    m.box(-4, -4, -3, 3, 3, 3, SKIN);
+    for (const x of [-5, 4]) m.box(x, -1, 0, x, 0, 0, SKIN_D);                     // ears
+    m.set(-5, 0, 1, SKIN_D); m.set(4, 0, 1, SKIN_D);
+    const F = (x, y, c, z = 3) => m.set(x, y, z, c);
+    // eyes, brows, nose
+    F(-2, 0, EYE); F(1, 0, EYE); F(-3, 0, SKIN_L); F(2, 0, SKIN_L);
+    for (const x of [-3, -2, 1, 2]) F(x, 2, BEARD[0]);                             // brows, one row above the eyes
+    F(-1, -1, SKIN_D, 4); F(0, -1, SKIN_D, 4); F(-1, 0, SKIN_L, 4); F(0, 0, SKIN_L, 4);
+    // short beard: sideburns, cheeks below the nose, moustache, chin; open smile with teeth
+    const bd = (x, y, z) => m.set(x, y, z, pick(BEARD, x, y, z));
+    for (let z = -1; z <= 3; z++) for (let y = -4; y <= 0; y++) for (const x of [-4, 3]) if (y <= -2 || z <= 0 || z === 3) bd(x, y, z);   // jaw line + sideburns, cheek left bare
+    for (let x = -4; x <= 3; x++) for (let z = -1; z <= 3; z++) bd(x, -4, z);
+    for (const x of [-4, 3]) for (const y of [-2, -3]) bd(x, y, 3);
+    for (let x = -2; x <= 1; x++) bd(x, -2, 3);                                         // moustache
+    for (let x = -3; x <= 2; x++) for (let z = 0; z <= 3; z++) bd(x, -5, z);        // short chin beard under the jaw
+    for (let x = -2; x <= 1; x++){ F(x, -3, TEETH); F(x, -4, MOUTH); }                // big open grin
+    F(-3, -3, MOUTH); F(2, -3, MOUTH);
+    // hair
+    const hc = tones(H.color).concat(mul(H.color, 0.82)), cap = H.kind === 'long' ? H.color : H.cap;
+    const hair = (x, y, z) => m.set(x, y, z, pick(hc, x, y, z));
+    const fade = (x, y, z) => m.set(x, y, z, pick([cap, mul(cap, 0.92)], x, y, z));
+    for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++) fade(x, 3, z);
+    for (let z = -3; z <= 2; z++) for (let y = 1; y <= 2; y++){ fade(-4, y, z); fade(3, y, z); }
+    for (let x = -4; x <= 3; x++) for (let y = -2; y <= 2; y++) fade(x, y, -3);
+    if (H.kind === 'buzz'){
+      for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++) fade(x, 4, z);
+      return finish(m, -0.5, 0);
+    }
+    // curly mop on top: two full layers a bit wider than the head, then loose curls
+    for (let y = 4; y <= 5; y++) for (let x = -5; x <= 4; x++) for (let z = -4; z <= 4; z++){
+      if ((x === -5 || x === 4) && (z === -4 || z === 4)) continue;
+      if (y === 4 && z === 4 && h3(x, y, z) < 0.3) continue;
+      hair(x, y, z);
+    }
+    for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++){
+      if (h3(x, 6, z) < 0.72) hair(x, 6, z);
+      if (Math.abs(x + 0.5) < 3 && Math.abs(z) < 2.5 && h3(x, 7, z) < 0.3) hair(x, 7, z);
+    }
+    for (let x = -4; x <= 3; x++) if (h3(x, 3, 4) < 0.55) hair(x, 3, 4);          // curls over the forehead
+    for (let z = -3; z <= 3; z++) for (const x of [-5, 4]) if (h3(x, 3, z) < 0.6) hair(x, 3, z);
+    for (let x = -4; x <= 3; x++) if (h3(x, 3, -4) < 0.7) hair(x, 3, -4);
+    if (H.kind === 'long'){
+      for (let x = -4; x <= 3; x++) for (let y = -6; y <= 3; y++) if (y > -6 || h3(x, y, -4) < 0.6) hair(x, y, -4);
+      for (const x of [-5, 4]) for (let z = -3; z <= 1; z++) for (let y = -4; y <= 3; y++) if (y > -4 || h3(x, y, z) < 0.6) hair(x, y, z);
+    }
+    return finish(m, -0.5, 0);
+  },
+
+  torso(st){
+    const T = st.top, m = new VoxelModel(S), sh = mul(T.color, 0.9), side = mul(T.color, 0.96);
+    m.box(-4, 0, -2, 3, 8, 2, (x, y, z) => {
+      if (T.kind === 'crop' && y <= 2) return x === -1 && y === 1 && z === 2 ? SKIN_D : SKIN;   // bare midriff, navel
+      if (T.kind === 'tank' && (x === -4 || x === 3) && y >= 6) return SKIN;                    // bare shoulders
+      if (z === 2 && y === 8 && (x === -1 || x === 0)) return SKIN;                              // neckline
+      if (T.kind === 'tank' && z === 2 && y === 7 && (x === -1 || x === 0)) return SKIN;
+      if (y === (T.kind === 'crop' ? 3 : 0) || (y === 8 && (z === -2 || x === -2 || x === 1))) return sh;   // hem, collar
+      return (x === -4 || x === 3) && z === 0 ? side : T.color;                               // side seams
+    });
+    m.box(-1, 9, -1, 0, 10, 0, SKIN);                                                      // neck
+    return finish(m, -0.5, 0);
+  },
+
+  pelvis(st){
+    const B = st.bottom, m = new VoxelModel(S);
+    const leg = B.kind === 'leggings', base = bottomColor(B);
+    const band = B.kind === 'jeans' ? DENIM_BAND : leg ? (B.tex === 'black' ? 0x111114 : 0xc41f72) : B.band;
+    m.box(-4, -2, -2, 3, 1, 2, (x, y, z) => {
+      if (y === 1) return band;
+      if (B.kind === 'jeans' && z === 2 && x === -1 && y >= -1) return DENIM[1];              // fly seam
+      return base;
+    });
+    if (B.kind === 'jeans'){ m.set(-1, 1, 3, GOLD); for (const x of [-3, 2]) m.set(x, 1, 3, DENIM[1]); }   // button, belt loops
+    return finish(m, -0.5, 0);
+  },
+
+  upper(st, side){
+    const T = st.top, m = new VoxelModel(S), tat = side === 'R', out = side === 'R' ? -1 : 1;
+    const sleeve = T.kind === 'tee', sh = mul(T.color, 0.9);
+    for (let y = -6; y <= 0; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++){
+      if (sleeve && y >= -3) m.set(x, y, z, y === -3 ? sh : T.color);
+      else m.set(x, y, z, tat && inked(x, z, y + 12) ? INK : SKIN);
+    }
+    if (sleeve) for (let y = -3; y <= 0; y++) for (let z = -1; z <= 1; z++) m.set(2 * out, y, z, y === -3 ? sh : T.color);   // fuller sleeve, shoulder line
+    return finish(m, 0, 0);
+  },
+
+  fore(st, side){
+    const m = new VoxelModel(S), tat = side === 'R';
+    for (let y = -5; y <= 0; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++)
+      m.set(x, y, z, tat && y <= -1 && inked(x, z, y + 6) ? INK : SKIN);
+    m.box(-1, -8, -1, 1, -6, 1, (x, y, z) => (z === 1 && y === -6 ? SKIN_D : SKIN));      // fist, knuckle line
+    m.set(0, -6, 2, SKIN); m.set(0, -7, 2, SKIN_D);                                        // thumb
+    return finish(m, 0, 0);
+  },
+
+  thigh(st, side){
+    const B = st.bottom, m = new VoxelModel(S), out = side === 'R' ? -1 : 1, leg = B.kind === 'leggings';
+        for (let y = -9; y <= -1; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++)
+      m.set(x, y, z, leg ? (x === out && z === 0 ? LEG_STRIPE[B.tex] : bottomColor(B)) : SKIN);
+    if (!leg){
+      const base = bottomColor(B), seam = B.kind === 'jeans' ? DENIM[1] : mul(B.color, 0.92), cuff = B.kind === 'jeans' ? DENIM_CUFF : B.band;
+      for (let y = -6; y <= 0; y++) for (let x = -1; x <= 1; x++) for (let z = -2; z <= 1; z++){
+        if (z === -2 && y < -3) continue;                                                  // seat
+        m.set(x, y, z, y === -6 ? cuff : base);
+      }
+      for (let y = -6; y <= 0; y++) for (let z = -1; z <= 1; z++) m.set(out * 2, y, z, y === -6 ? cuff : z === 0 ? seam : base);   // outer seam
+      if (B.kind === 'jeans') for (let x = -1; x <= 1; x++) for (const z of [-1, 1]) if (h3(x, -7, z) < 0.35) m.set(x, -7, z * 1, DENIM_CUFF);   // frayed hem
+    }
+    return finish(m, 0, 0);
+  },
+
+  shin(st, side){
+    const B = st.bottom, m = new VoxelModel(S), out = side === 'R' ? -1 : 1, leg = B.kind === 'leggings';
+        const col = (x, y, z) => leg ? (x === out && z === 0 ? LEG_STRIPE[B.tex] : bottomColor(B)) : SKIN;
+    for (let y = -8; y <= 0; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) m.set(x, y, z, col(x, y, z));
+    for (let y = -4; y <= -2; y++) for (let x = -1; x <= 1; x++) m.set(x, y, -2, col(x, y, -2));    // calf
+    return finish(m, 0, 0);
+  },
+
+  foot(st){
+    const Sh = st.shoes, m = new VoxelModel(S);
+    if (Sh.kind === 'sandal'){
+      for (let x = -1; x <= 1; x++) for (let z = -1; z <= 3; z++){
+        m.set(x, -2, z, Sh.sole);
+        m.set(x, -1, z, z === 0 || z === 2 ? Sh.up : z === 3 ? SKIN_D : SKIN);
+        if (z <= 1) m.set(x, 0, z, z === 0 ? Sh.up : SKIN);
+      }
+      m.set(-1, -2, 4, Sh.sole); m.set(0, -2, 4, Sh.sole); m.set(1, -2, 4, Sh.sole);
+    } else {
+      for (let x = -1; x <= 1; x++) for (let z = -1; z <= 4; z++){
+        m.set(x, -2, z, Sh.sole);
+        if (z <= 3) m.set(x, -1, z, z === 3 ? mul(Sh.up, 0.9) : Sh.up);
+        if (z <= 2) m.set(x, 0, z, x === 0 && z >= 1 ? Sh.sole : Sh.up);               // laces
+      }
+    }
+    return finish(m, 0, 0);
+  },
+};
+
+/* which style pieces each part depends on (for the cache key) */
+const DEPS = { head: ['hair'], torso: ['top'], pelvis: ['bottom'], upper: ['top'], fore: [], thigh: ['bottom'], shin: ['bottom'], foot: ['shoes'] };
+const CACHE = new Map();
+function partGeo(name, st, side = ''){
+  const key = name + side + JSON.stringify(DEPS[name].map(d => st[d]));
+  let g = CACHE.get(key);
+  if (!g){ g = PARTS[name](st, side); CACHE.set(key, g); }
+  return g;
+}
+
+function buildVoxelRunner(){
   const outer = new THREE.Group();
   const root = grp(outer);
   const hips = grp(root, 0, 1.0, 0);
-  const pelvis = B(hips, 0.36, 0.2, 0.22, botMat, 0, -0.02, 0);
-  const band = B(hips, 0.37, 0.05, 0.23, botBand, 0, 0.08, 0);
-
   const spine = grp(hips, 0, 0.08, 0);
-  const torsoLo = B(spine, 0.38, 0.18, 0.22, topMat, 0, 0.09, 0);
-  const torsoHi = B(spine, 0.40, 0.26, 0.23, topMat, 0, 0.31, 0);
-  const collar = B(spine, 0.14, 0.03, 0.02, topShade, 0, 0.43, 0.116);
-  B(spine, 0.12, 0.08, 0.12, skin, 0, 0.47, 0);                       // neck
-
   const head = grp(spine, 0, 0.66, 0);
-  B(head, 0.34, 0.34, 0.32, skin);
-  for(const sx of [-1, 1]) B(head, 0.04, 0.08, 0.06, skinD, sx*0.185, -0.01, 0);           // ears
-  B(head, 0.05, 0.06, 0.04, skinD, 0, -0.02, 0.175);                                     // nose
-  for(const sx of [-1, 1]){
-    B(head, 0.055, 0.07, 0.02, ink, sx*0.075, 0.03, 0.165);                            // eyes
-    B(head, 0.02, 0.02, 0.01, white, sx*0.075 + 0.012, 0.05, 0.176);                   // eye shine
-    B(head, 0.09, 0.025, 0.02, brow, sx*0.078, 0.095, 0.165);                          // brows
-  }
-  B(head, 0.13, 0.05, 0.02, mouth, 0, -0.085, 0.165);                                    // open smile
-  B(head, 0.11, 0.018, 0.01, white, 0, -0.068, 0.176);                                   // teeth
-  B(head, 0.34, 0.07, 0.02, stub, 0, -0.135, 0.163).material.transparent = false;         // stubble jaw
-  for(const sx of [-1, 1]) B(head, 0.05, 0.12, 0.02, stub, sx*0.145, -0.09, 0.163);
-  // hair: fade cap + cube curls (+ long hair, hidden by default)
-  const cap = B(head, 0.355, 0.1, 0.335, capMat, 0, 0.13, -0.005);
-  const capBack = B(head, 0.355, 0.2, 0.06, capMat, 0, 0.04, -0.15);
-  const curls = [];
-  let hs = 7; const hr = () => (hs = (hs*16807) % 2147483647) / 2147483647;
-  for(let ix=-2; ix<=2; ix++) for(let iz=-2; iz<=2; iz++){
-    if(Math.abs(ix) === 2 && Math.abs(iz) === 2) continue;
-    const sz = 0.085 + hr()*0.03;
-    const c = B(head, sz, sz, sz, hairMats[(ix+iz+4)%3], ix*0.07 + (hr()-0.5)*0.02, 0.2 + hr()*0.05 - (Math.abs(ix)===2||Math.abs(iz)===2 ? 0.03 : 0), iz*0.065 + 0.01);
-    curls.push(c);
-  }
-  for(let i=0;i<5;i++){ const c = B(head, 0.08, 0.08, 0.06, hairMats[i%3], -0.14 + i*0.07, 0.15 + (i%2)*0.02, 0.15); curls.push(c); }   // fringe
-  const longHair = grp(head);
-  const longKids = [];
-  for(let i=0;i<4;i++) for(let j=0;j<4;j++) longKids.push(B(longHair, 0.1, 0.1, 0.07, hairMats[(i+j)%3], -0.15 + i*0.1, 0.05 - j*0.1, -0.18));
-  for(const sx of [-1, 1]) for(let j=0;j<4;j++) longKids.push(B(longHair, 0.06, 0.1, 0.12, hairMats[j%3], sx*0.19, 0.06 - j*0.1, -0.06));
-  longHair.visible = false;
-
-  const arms = {}, sleeves = [], upperArms = [];
-  for(const side of ['R', 'L']){
+  const slots = [];                                       // [mesh, part name, side, y offset]
+  const part = (parent, name, side = '', x = 0, y = 0, z = 0) => {
+    const mesh = voxelMesh(new THREE.BufferGeometry()); mesh.position.set(x, y, z);
+    parent.add(mesh); slots.push([mesh, name, side]); return mesh;
+  };
+  part(hips, 'pelvis'); part(spine, 'torso'); part(head, 'head');
+  const arms = {}, legs = {};
+  for (const side of ['R', 'L']){
     const sx = side === 'R' ? -1 : 1;
-    const sh = grp(spine, sx*0.27, 0.41, 0);
-    const up = B(sh, 0.13, 0.3, 0.13, side === 'R' ? upperTat : skin, 0, -0.15, 0); upperArms.push(up);
-    sleeves.push(B(sh, 0.155, 0.15, 0.155, topMat, 0, -0.04, 0));
-    const el = grp(sh, 0, -0.3, 0);
-    B(el, 0.12, 0.27, 0.12, side === 'R' ? foreTat : skin, 0, -0.135, 0);
-    B(el, 0.13, 0.12, 0.13, skin, 0, -0.32, 0);                                        // fist
+    const sh = grp(spine, sx*0.27, 0.41, 0); part(sh, 'upper', side);
+    const el = grp(sh, 0, -0.3, 0); part(el, 'fore', side);
     arms[side] = {sh, el};
-  }
-  const legs = {}, shortLegs = [], cuffs = [], legMeshes = [], sandalParts = [], shoeGroups = [];
-  for(const side of ['R', 'L']){
-    const sx = side === 'R' ? -1 : 1;
-    const hip = grp(hips, sx*0.095, -0.06, 0);
-    const thigh = B(hip, 0.15, 0.44, 0.15, skin, 0, -0.22, 0); legMeshes.push(thigh);
-    shortLegs.push(B(hip, 0.175, 0.3, 0.175, botMat, 0, -0.12, 0));
-    cuffs.push(B(hip, 0.18, 0.05, 0.18, cuffMat, 0, -0.27, 0));
-    const knee = grp(hip, 0, -0.44, 0);
-    const shin = B(knee, 0.14, 0.42, 0.14, skin, 0, -0.21, 0); legMeshes.push(shin);
-    const ankle = grp(knee, 0, -0.42, 0);
-    sandalParts.push(B(ankle, 0.13, 0.06, 0.24, skin, 0, -0.03, 0.04));
-    sandalParts.push(B(ankle, 0.15, 0.035, 0.27, solMat, 0, -0.075, 0.045));
-    for(const z of [-0.02, 0.09]) sandalParts.push(B(ankle, 0.15, 0.035, 0.04, upMat, 0, -0.01, z));
-    const shoe = grp(ankle); shoe.visible = false;
-    B(shoe, 0.15, 0.1, 0.27, shoeUp, 0, -0.03, 0.045);
-    B(shoe, 0.16, 0.04, 0.29, shoeSole, 0, -0.085, 0.05);
-    shoeGroups.push(shoe);
+    const hip = grp(hips, sx*0.095, -0.06, 0); part(hip, 'thigh', side);
+    const knee = grp(hip, 0, -0.44, 0); part(knee, 'shin', side);
+    const ankle = grp(knee, 0, -0.42, 0); part(ankle, 'foot', side, 0, 0.012, 0);
     legs[side] = {hip, knee, ankle};
   }
   const J = {
@@ -126,35 +248,10 @@ function buildVoxelRunner(){
     hipR:[legs.R.hip.rotation,'x'], kneeR:[legs.R.knee.rotation,'x'], ankR:[legs.R.ankle.rotation,'x'],
     hipL:[legs.L.hip.rotation,'x'], kneeL:[legs.L.knee.rotation,'x'], ankL:[legs.L.ankle.rotation,'x'],
   };
-  const legSkinMats = legMeshes.map(m => m.material);
-  const legOn = mat(0xff2e93);
-  function applyStyle(st){
-    const T = st.top, Bt = st.bottom, H = st.hair, S = st.shoes;
-    topMat.color.setHex(T.color); topShade.color.setHex(T.color).multiplyScalar(0.88);
-    sleeves.forEach(m => m.visible = T.kind === 'tee');
-    collar.visible = T.kind === 'tee';
-    torsoLo.material = T.kind === 'crop' ? skin : topMat;
-    // bottoms
-    const leg = Bt.kind === 'leggings';
-    if(Bt.kind === 'jeans'){ botMat.color.setHex(0x7fa6d6); botBand.color.setHex(0x5b80b0); cuffMat.color.setHex(0xa9c6ea); }
-    else if(Bt.kind === 'shorts'){ botMat.color.setHex(Bt.color); botBand.color.setHex(Bt.band); cuffMat.color.setHex(Bt.band); }
-    else { const c = Bt.tex === 'black' ? 0x26262c : 0xff2e93; botMat.color.setHex(c); botBand.color.setHex(Bt.tex === 'black' ? 0x111114 : 0xc41f72); legOn.color.setHex(c); }
-    shortLegs.forEach(m => m.visible = !leg);
-    cuffs.forEach(m => m.visible = Bt.kind === 'jeans');
-    legMeshes.forEach((m, i) => m.material = leg ? legOn : legSkinMats[i]);
-    // hair
-    const shade = [1, 0.85, 1.12];
-    hairMats.forEach((m, i) => m.color.setHex(H.color).multiplyScalar(shade[i]));
-    capMat.color.setHex(H.kind === 'long' ? H.color : H.cap);
-    curls.forEach(c => c.visible = H.kind !== 'buzz');
-    cap.scale.y = H.kind === 'buzz' ? 0.6 : 1;
-    longHair.visible = H.kind === 'long';
-    // shoes
-    sandalParts.forEach(m => m.visible = S.kind === 'sandal');
-    shoeGroups.forEach(g => g.visible = S.kind === 'sneaker');
-    shoeUp.color.setHex(S.up); shoeSole.color.setHex(S.sole);
-  }
-  return {outer, root, J, applyStyle};
+  function applyStyle(st){ for (const [mesh, name, side] of slots) mesh.geometry = partGeo(name, st, side); }
+  /* build a look into the cache without showing it (avoids a hitch the first time it appears mid-run) */
+  function warm(st){ for (const [, name, side] of slots) partGeo(name, st, side); }
+  return {outer, root, J, applyStyle, warm};
 }
 
 function applyPose(r, p, k){ for(const n in r.J){ const [o, ax] = r.J[n]; o[ax] += (p[n] - o[ax]) * k; } }

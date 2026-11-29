@@ -24,7 +24,7 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 
 | Model | Why | Size |
 | --- | --- | --- |
-| **The runner** (hero) | The face, hair and personality are where hand-made art shows most. | about 36 voxels tall |
+| **The runner** (hero) | **Now built in code** (in review) from the cover art. A hand-made MagicaVoxel version can still replace it later, using the part split below. | about 40 voxels tall at 0.05 m |
 | People: joggers, beach-goers, riders, matkot players (optional) | I can build a code "voxel person" with colour variety; hand-made ones look better. | about 34–36 voxels tall |
 
 ### Runner: how to split it so it can still animate

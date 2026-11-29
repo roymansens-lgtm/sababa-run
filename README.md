@@ -26,7 +26,7 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/world/chunks.js` | Lanes, ground strips, recycling of scenery (`recycle`, `movers`), districts and `districtAt()`. |
 | `src/world/tayelet.js`, `rothschild.js`, `jaffa.js` | Each district's scenery models and their placement. |
 | `src/world/beach.js`, `people.js`, `traffic.js`, `sky.js`, `gate.js`, `anims.js` | Beach-goers, shared people models, road traffic, the sun, the district gateway, per-frame scenery animations. |
-| `src/player/runner.js` | The voxel runner model, its poses (idle, run, air, slide, dead) and outfit styling. |
+| `src/player/runner.js` | The voxel runner (0.05 m grid, one voxel mesh per joint, per the style guide), its poses (idle, run, air, slide, dead) and shop outfits (parts rebuilt and cached per outfit). |
 | `src/player/player.js` | The runner instance, its shadow blob and shield bubble. |
 | `src/obstacles/factories.js` | Every obstacle model (`low` = jump, `high` = slide, `block` = change lane). |
 | `src/obstacles/spawn.js` | Row spawning per district and lane. |
@@ -37,7 +37,7 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/styles/main.css` | All UI styles (moved over unchanged from the original file). |
 | `src/core/voxel.js` | Voxel model builder: merged mesh per model, baked corner shading, coarser far versions (LOD). |
 | `src/world/models/` | New voxel models (palm, lifeguard tower). |
-| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`; add `&turn=1` to spin). |
+| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`, `runner&view=front|side|back|face|run|wide`, `outfits`; add `&turn=1` to spin). |
 | `docs/MODELS.md` | Which models are built in code and which to make in MagicaVoxel, with format and scale. |
 | `reference/original/` | The original single-file version, kept for side-by-side comparison. |
 | `tools/split-original.py` | The script that split the original file into these modules. |

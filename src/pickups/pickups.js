@@ -76,6 +76,7 @@ function meterAdd(n){
   if(G.meter >= 1){ G.meter = 0; const opts = ['magnet','boost']; if(!power.shield) opts.push('shield'); grantPower(opts[Math.floor(Math.random()*opts.length)]); beep(660, 1320, .25, 'square', .07); }
 }
 const MAGNET_LOOK = {top:{kind:'crop', color:0xff2e93}, bottom:{kind:'shorts', color:0xff2e93, band:0xc41f72}, hair:{kind:'long', color:0xf2d36b, cap:0xd4b04e}};
+runner.warm({...styleOf(equip), ...MAGNET_LOOK});
 let magnetLook = false;
 function setMagnetLook(on){
   if(on === magnetLook) return; magnetLook = on;
