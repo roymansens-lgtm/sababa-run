@@ -37,7 +37,8 @@ function runnerPose(state, phase, airK){
    light denim shorts, brown sandals (the cover art). Outfits from the shop rebuild only the
    affected parts; every built part is cached, so switching back and forth costs nothing. */
 const S = 0.05;
-const SKIN = 0xd9965f, SKIN_D = 0xb7764a, SKIN_L = 0xe2a66f, MOUTH = 0x6b1e1e, TEETH = 0xfbf5ea, EYE = 0x1d1a1f;
+const SKIN = 0xd9965f, SKIN_D = 0xb7764a, SKIN_L = 0xe2a66f, TEETH = 0xfbf5ea, EYE = 0x1d1a1f;
+const BROW = 0x5c3a24, MOUTH_LINE = 0x3d2418, EYE_HI = 0xfbf5ea;
 const BEARD = [0x2b1c14, 0x3a271c, 0x24170f], INK = 0x1d2230, GOLD = 0xc9a24a;
 const DENIM = [0x7fa6d6, 0x6d93c4, 0x8db3e0], DENIM_BAND = 0x5b80b0, DENIM_CUFF = 0xa9c6ea;
 const LEG_STRIPE = { black: 0x9be22d, pink: 0xffb3d9 };
@@ -73,24 +74,24 @@ const PARTS = {
     for (const x of [-5, 4]) m.box(x, -1, 0, x, 0, 0, SKIN_D);                     // ears
     m.set(-5, 0, 1, SKIN_D); m.set(4, 0, 1, SKIN_D);
     const F = (x, y, c, z = 3) => m.set(x, y, z, c);
-    // eyes, brows, nose
-    F(-2, 0, EYE); F(1, 0, EYE); F(-3, 0, SKIN_L); F(2, 0, SKIN_L);
-    for (const x of [-3, -2, 1, 2]) F(x, 2, BEARD[0]);                             // brows, one row above the eyes
+    // face rows, top to bottom: 4 hairline, 3 bare forehead, 2 brows, 1-0 eyes, -1 nose, -2..-4 smile
+    for (const x0 of [-3, 1]){
+      F(x0, 1, EYE_HI); F(x0 + 1, 1, EYE); F(x0, 0, EYE); F(x0 + 1, 0, EYE);       // 2×2 eyes, highlight top-left on both
+      F(x0, 2, BROW); F(x0 + 1, 2, BROW);                                          // brows: warmer and lighter than the hair
+    }
     F(-1, -1, SKIN_D, 4); F(0, -1, SKIN_D, 4); F(-1, 0, SKIN_L, 4); F(0, 0, SKIN_L, 4);
     // short beard: sideburns, cheeks below the nose, moustache, chin; open smile with teeth
     const bd = (x, y, z) => m.set(x, y, z, pick(BEARD, x, y, z));
     for (let z = -1; z <= 3; z++) for (let y = -4; y <= 0; y++) for (const x of [-4, 3]) if (y <= -2 || z <= 0 || z === 3) bd(x, y, z);   // jaw line + sideburns, cheek left bare
     for (let x = -4; x <= 3; x++) for (let z = -1; z <= 3; z++) bd(x, -4, z);
-    for (const x of [-4, 3]) for (const y of [-2, -3]) bd(x, y, 3);
-    for (let x = -2; x <= 1; x++) bd(x, -2, 3);                                         // moustache
+    for (const x of [-4, -3, 2, 3]) for (const y of [-2, -3]) bd(x, y, 3);           // beard frames the smile
     for (let x = -3; x <= 2; x++) for (let z = 0; z <= 3; z++) bd(x, -5, z);        // short chin beard under the jaw
-    for (let x = -2; x <= 1; x++){ F(x, -3, TEETH); F(x, -4, MOUTH); }                // big open grin
-    F(-3, -3, MOUTH); F(2, -3, MOUTH);
+    for (let x = -2; x <= 1; x++){ F(x, -2, MOUTH_LINE); F(x, -3, TEETH); F(x, -4, MOUTH_LINE); }   // smile: teeth between two mouth lines
     // hair
     const hc = tones(H.color).concat(mul(H.color, 0.82)), cap = H.kind === 'long' ? H.color : H.cap;
     const hair = (x, y, z) => m.set(x, y, z, pick(hc, x, y, z));
     const fade = (x, y, z) => m.set(x, y, z, pick([cap, mul(cap, 0.92)], x, y, z));
-    for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++) fade(x, 3, z);
+    for (let x = -4; x <= 3; x++) for (let z = -3; z <= 2; z++) fade(x, 3, z);   // front row 3 stays skin: forehead
     for (let z = -3; z <= 2; z++) for (let y = 1; y <= 2; y++){ fade(-4, y, z); fade(3, y, z); }
     for (let x = -4; x <= 3; x++) for (let y = -2; y <= 2; y++) fade(x, y, -3);
     if (H.kind === 'buzz'){
@@ -107,7 +108,6 @@ const PARTS = {
       if (h3(x, 6, z) < 0.72) hair(x, 6, z);
       if (Math.abs(x + 0.5) < 3 && Math.abs(z) < 2.5 && h3(x, 7, z) < 0.3) hair(x, 7, z);
     }
-    for (let x = -4; x <= 3; x++) if (h3(x, 3, 4) < 0.55) hair(x, 3, 4);          // curls over the forehead
     for (let z = -3; z <= 3; z++) for (const x of [-5, 4]) if (h3(x, 3, z) < 0.6) hair(x, 3, z);
     for (let x = -4; x <= 3; x++) if (h3(x, 3, -4) < 0.7) hair(x, 3, -4);
     if (H.kind === 'long'){
