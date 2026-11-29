@@ -100,7 +100,7 @@ function frame(now){
   }
 
   for(let i=pickups.length-1;i>=0;i--){
-    const q = pickups[i]; q.mesh.position.z += d; q.icon.rotation.y += dt*2.5; q.icon.position.y = 1.15 + Math.sin(clock*4)*0.08;
+    const q = pickups[i]; q.mesh.position.z += d; if(q.type === 'shield') q.icon.rotation.y = Math.sin(clock*1.6)*0.45; else q.icon.rotation.y += dt*2.5;   // the star sways gently, always facing you q.icon.position.y = 1.15 + Math.sin(clock*4)*0.08;
     if(q.mesh.position.z > 10){ scene.remove(q.mesh); pickups.splice(i,1); continue; }
     if(G.state === 'run' && Math.abs(q.mesh.position.x - G.px) < 1.0 && Math.abs(q.mesh.position.z) < 0.9 && G.py < 2.4){
       scene.remove(q.mesh); pickups.splice(i,1);

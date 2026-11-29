@@ -68,7 +68,7 @@ function power(it){
   if (it.kind === 'lucky'){ obj = makeGem(); obj.userData.ring.visible = false; }
   else if (it.kind === 'double'){ obj = new THREE.Group(); const a = makeCoin(), b = makeCoin(); a.position.set(-0.3, -0.1, -0.2); b.position.set(0.3, 0.12, 0.2); obj.add(a, b); }
   else { const p = makePowerup(it.kind); p.ring.visible = false; obj = p.icon; obj.parent && obj.parent.remove(obj); obj.position.set(0, 0, 0); }
-  return snap(obj, it.kind === 'double' ? 0.35 : 0.3, 0.08, 1.22);
+  return snap(obj, it.kind === 'double' ? 0.35 : it.kind === 'shield' ? 0.12 : 0.3, 0.08, 1.22);   // the star faces you, like the flag
 }
 
 const CACHE = new Map();

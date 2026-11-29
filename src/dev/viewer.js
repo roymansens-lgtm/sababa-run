@@ -14,6 +14,7 @@ import { beachGroup } from '../world/beach.js';
 import { sceneAnims } from '../world/anims.js';
 import { joggerLook, cyclistLook, buildPerson } from '../world/models/npc.js';
 import { shirtColors } from '../world/people.js';
+import { makePowerup } from '../pickups/pickups.js';
 
 const q = new URLSearchParams(location.search), which = q.get('model') || 'palm', turn = q.get('turn') === '1';
 const C = new THREE.Vector3(0, 0, -14);                       // inside the sun's shadow box
@@ -78,6 +79,14 @@ if (which === 'npc'){
   const CAM = { matkot: [[0.6, 2.0, 5.6], [0.6, 1.1, 0]], petanque: [[0.2, 1.9, 5.0], [0.2, 0.9, 0]], beach: [[0.8, 3.2, 7.8], [0.8, 0.6, 0]], rally: [[0, 2.2, 6.4], [0, 1.1, 0]], heads: [[0.6, 1.8, 3.6], [0.6, 1.5, 0]], ebike: [[0.2, 1.9, 5.4], [0.2, 0.95, 0]], scooters: [[0, 1.9, 5.6], [0, 0.8, 0]], clubs: [[0, 2.2, 7.5], [0, 1.0, 0]], joggers: [[0, 1.6, 6.2], [0, 1.0, 0]], faces: [[-0.6, 1.85, 3.0], [-0.6, 1.6, 0]], cyclists: [[0.3, 1.9, 6.0], [0.3, 1.0, 0]],
                 run: [[0, 1.6, 6.2], [0, 1.0, 0]] }[view];
   SETUPS.npc = { make: [], gap: 0, cam: CAM[0], look: CAM[1] };
+}
+/* pickup: ?model=pickup, the shield power-up (Star of David) as it floats in the game, next to the runner */
+if (which === 'pickup'){
+  const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, { ...RUNNER_BASE }, 1);
+  rr.outer.position.set(C.x - 1.1, C.y, C.z); rr.outer.rotation.y = 0.3; scene.add(rr.outer); castShadows(rr.outer);
+  const p = makePowerup('shield'); p.mesh.position.set(C.x + 0.6, C.y, C.z); p.icon.position.y = 1.15;
+  p.icon.rotation.y = Number(q.get('ry') || 0); scene.add(p.mesh); castShadows(p.mesh);
+  SETUPS.pickup = { make: [], gap: 0, cam: [0, 1.6, 4.2], look: [0, 1.1, 0] };
 }
 /* outfits: ?model=outfits, five shop looks on the new runner */
 if (which === 'outfits'){
