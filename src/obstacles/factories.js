@@ -4,8 +4,9 @@ import { person, paddle, skinTones, shirtColors } from '../world/people.js';
 import { ficusBark, ficusLeaf, leafGeo, rothKiosk } from '../world/rothschild.js';
 import { rug } from '../world/jaffa.js';
 import { makeMotorbike } from '../world/traffic.js';
-import { buildPerson, joggerLook, cyclistLook } from '../world/models/npc.js';
-import { voxelBike, PEDAL } from '../world/models/bike.js';
+import { buildPerson, joggerLook, cyclistLook, courierLook } from '../world/models/npc.js';
+import { voxelBike, voxelEbike, PEDAL } from '../world/models/bike.js';
+import { voxelScooter } from '../world/models/scooter.js';
 import { runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
 
 /* rider on the city bike: seat position and the riding pose (leaning in, hands on the grips) */
@@ -23,34 +24,23 @@ function legIK(dz, dy){
 
 /* ================= obstacles ================= */
 // kinds: 'low' = jump it (h = clearance), 'high' = slide under, 'block' = change lane
-// shared-scooter look: white body, neon-green accents
-const scWhite = M(0xf7f7f4, 0.5), scLime = M(0x9be22d, 0.45), scTire = M(0x232326, 0.8);
+// shared e-scooter dumped on its side across the path (jump it)
 function makeScooter(){
-  const g = new THREE.Group();
-  const deck = put(g, box(1.3, 0.09, 0.24, scWhite), 0, 0.14, 0); deck.rotation.z = 0.05;
-  put(g, box(1.0, 0.02, 0.25, scLime), 0, 0.19, 0);
-  for(const x of [-0.6, 0.6]){
-    const w = put(g, new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 14), scTire), x, 0.13, 0); w.rotation.x = Math.PI/2;
-    put(g, box(0.3, 0.03, 0.1, scLime), x, 0.27, 0);
-  }
-  const stem = put(g, box(0.07, 0.07, 0.95, scWhite), 0.62, 0.12, 0.45); stem.rotation.y = 0.15;
-  put(g, box(0.5, 0.05, 0.05, scTire), 0.7, 0.12, 0.92);
-  put(g, box(0.12, 0.08, 0.1, scLime), 0.68, 0.14, 0.86);
+  const g = new THREE.Group(), lay = new THREE.Group();
+  const sc = voxelScooter(true); sc.rotation.z = Math.PI / 2; sc.position.y = 0.13;   // on its side, bar swung in line
+  lay.add(sc); lay.rotation.y = Math.PI / 2; g.add(lay);                               // lying across the lane
   return {mesh:g, kind:'low', h:0.5, len:0.6};
 }
-// someone riding a shared scooter toward you
+// someone riding a shared scooter toward you (change lane)
+const SCOOT_RIDER = { y: 0.25, z: 0.05 };
+const SCOOT_POSE = { hipsY: 0.97, spineX: 0.35, headX: -0.25, shRx: -0.94, shLx: -0.94, shRz: -0.1, shLz: 0.1, elR: -0.2, elL: -0.2,
+  hipL: -0.25, kneeL: 0.12, ankL: 0.13, hipR: 0.12, kneeR: 0.15, ankR: -0.27 };   // left foot forward on the deck
 function makeScooterRider(){
-  const g = new THREE.Group();
-  put(g, box(0.24, 0.09, 1.1, scWhite), 0, 0.16, 0);
-  put(g, box(0.25, 0.02, 0.8, scLime), 0, 0.21, 0);
-  for(const z of [-0.5, 0.5]){ const w = put(g, new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 14), scTire), 0, 0.12, z); w.rotation.z = Math.PI/2; }
-  put(g, box(0.07, 1.05, 0.07, scWhite), 0, 0.68, 0.52);
-  put(g, box(0.5, 0.05, 0.05, scTire), 0, 1.2, 0.52);
-  const skinM = M([0xb87a52, 0xd9a07a, 0x8f5a3c, 0xe8c1a0][(rnd()*4)|0], 0.65), shirt = M(shirtColors[(rnd()*6)|0], 0.8), pants = M(0x2a2a30, 0.8);
-  for(const sx of [-1, 1]) put(g, box(0.13, 0.82, 0.13, pants), sx*0.09, 0.62, sx*0.12);
-  put(g, box(0.36, 0.5, 0.22, shirt), 0, 1.3, 0.05).rotation.x = 0.12;
-  put(g, new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skinM), 0, 1.7, 0.1);
-  for(const sx of [-1, 1]){ const a = put(g, box(0.09, 0.09, 0.48, skinM), sx*0.2, 1.38, 0.3); a.rotation.x = 0.35; }
+  const a = rnd(), b = rnd();                                   // same two draws as before (skin, shirt)
+  const g = new THREE.Group(); g.add(voxelScooter());
+  const p = buildPerson(cyclistLook(a, b, shirtColors));
+  p.outer.position.set(0, SCOOT_RIDER.y, SCOOT_RIDER.z); g.add(p.outer);
+  applyPose(p, { ...RUNNER_BASE, ...SCOOT_POSE }, 1);
   return {mesh:g, kind:'block', len:1.1, extra:4};
 }
 function makeLounger(){
@@ -189,26 +179,18 @@ function makeJoggerGroup(){
   for(let i=0;i<n;i++){ const j = makeJogger(shirts); j.mesh.position.set(spots[i][0], 0, spots[i][1]); g.add(j.mesh); members.push({j, off: rnd()*6}); }
   return {mesh:g, kind:'block', len:1.9, extra:2.5, anim:(t) => members.forEach(m => m.j.anim(t + m.off))};
 }
+// food courier on a delivery e-bike, riding toward you (change lane)
 function makeEbike(){
-  const g = new THREE.Group(), dark = M(0x2a1d33, 0.5), tealM = M(0x2fb5a8, 0.7);
-  for(const z of [-0.65, 0.65]){
-    const w = put(g, new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 20), dark), 0, 0.37, z); w.rotation.y = Math.PI/2;
+  const a = rnd();                                              // same single draw as before (shirt colour)
+  const g = new THREE.Group(); g.add(voxelEbike());
+  const p = buildPerson(courierLook(a, shirtColors));
+  p.outer.position.set(0, RIDER.y, RIDER.z); g.add(p.outer);
+  const pose = { ...RUNNER_BASE, ...RIDE_POSE, spineX: 0.55, shRx: -1.35, shLx: -1.35 };
+  for (const [side, q] of [['L', 0.8], ['R', 0.8 + Math.PI]]){                  // coasting, feet on the pedals
+    const L = legIK(PEDAL.z - Math.cos(q) * PEDAL.r - RIDER.z, PEDAL.y + 0.07 + Math.sin(q) * PEDAL.r - (RIDER.y + 0.94));
+    pose['hip' + side] = L.hip; pose['knee' + side] = L.knee; pose['ank' + side] = L.ankle;
   }
-  const frame = put(g, box(0.07, 0.07, 1.25, dark), 0, 0.68, 0); frame.rotation.x = 0.1;
-  put(g, box(0.07, 0.6, 0.07, dark), 0, 0.75, 0.62);
-  put(g, box(0.6, 0.05, 0.05, dark), 0, 1.05, 0.58);
-  put(g, box(0.18, 0.28, 0.4, M(0x44505c, 0.5)), 0, 0.55, 0.0);                           // battery
-  put(g, box(0.72, 0.62, 0.62, tealM), 0, 1.25, -0.72);                                   // delivery box
-  put(g, box(0.73, 0.1, 0.63, M(0x1f8a80, 0.7)), 0, 1.4, -0.72);
-  const rider = grp(g, 0, 0.95, -0.15);
-  put(rider, box(0.36, 0.55, 0.26, M(shirtColors[(rnd()*6)|0], 0.8)), 0, 0.42, 0.1).rotation.x = 0.35;
-  put(rider, new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), M(0xfbf5ea, 0.4)), 0, 0.85, 0.3);   // helmet
-  for(const sx of [-1, 1]){
-    const arm = put(rider, box(0.09, 0.09, 0.5, M(0xb87a52, 0.65)), sx*0.2, 0.55, 0.42); arm.rotation.x = 0.4;
-    const thigh = put(rider, box(0.13, 0.13, 0.45, M(0x2a1d33, 0.8)), sx*0.12, 0.05, 0.2);
-    put(rider, box(0.11, 0.5, 0.11, M(0x2a1d33, 0.8)), sx*0.12, -0.2, 0.42);
-  }
-  put(g, box(0.18, 0.1, 0.05, new THREE.MeshBasicMaterial({color:0xfff3c4})), 0, 0.95, 0.66);
+  applyPose(p, pose, 1);
   return {mesh:g, kind:'block', len:1.8, extra:5};
 }
 function makeKioskObstacle(){ const k = rothKiosk(); k.scale.set(0.85, 1, 0.85); return {mesh:k, kind:'block', len:2.0}; }

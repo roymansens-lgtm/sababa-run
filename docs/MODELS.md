@@ -15,7 +15,7 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 | Sitting stairs, wooden deck, sea wall, curbs | ground | chunkier edges and plank detail |
 | Hotels / apartment blocks | skyline on the city side | procedural: balconies, windows, AC units, rooftops, a few heights |
 | City bus, cars, taxi | road traffic | generic, no real operator branding |
-| E-scooter, delivery e-bike, city bike | obstacles | city bike **in review** (with voxel cyclists) |
+| E-scooter, delivery e-bike, city bike | obstacles | city bike done; e-bike and scooters **in review** (with voxel riders) |
 | Matkot paddles + ball | part of the matkot obstacle | |
 | Coin, diamond, power-up icons | pickups | already voxel-style; gets the shading pass |
 | Breakwater rocks | sea | |

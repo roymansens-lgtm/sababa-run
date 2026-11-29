@@ -126,6 +126,20 @@ const PARTS = {
       for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++) fade(x, 4, z);
       band(); return finish(m, -0.5, 0);
     }
+    if (H.kind === 'helmet'){                                                       // cycling helmet: shell, vents, short visor
+      const hc = H.capColor, hd = mul(hc, 0.85), vent = 0x2a2a30;
+      for (let x = -5; x <= 4; x++) for (let z = -4; z <= 4; z++){
+        const ex = Math.abs(x + 0.5), ez = Math.abs(z);
+        if (ex > 4.6 || ez > 4.6 || (ex > 3.6 && ez > 3.6)) continue;
+        if (z < 4) m.set(x, 4, z, (x === -5 || x === 4 || z === -4) ? hd : hc);
+        if (ex < 4 && ez < 4) m.set(x, 5, z, (x === -2 || x === 1) && z > -3 && z < 3 ? vent : hc);
+        if (ex < 3 && ez < 3) m.set(x, 6, z, hc);
+      }
+      for (const x of [-5, 4]) for (let z = -3; z <= 1; z++) m.set(x, 3, z, hd);
+      for (let x = -4; x <= 3; x++) m.set(x, 4, 4, hd);                              // visor over the forehead
+      m.set(-5, 1, 1, vent); m.set(4, 1, 1, vent); m.set(-5, 2, 1, vent); m.set(4, 2, 1, vent);   // straps
+      return finish(m, -0.5, 0);
+    }
     if (H.kind === 'cap'){                                                          // baseball cap, visor to the front
       const cc = H.capColor, cd = mul(cc, 0.86);
       for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++){ m.set(x, 4, z, cc); if (x === -4 || x === 3 || z === -3 || z === 3) m.set(x, 3, z, z === 3 ? cd : cc); }

@@ -38,6 +38,16 @@ if (which === 'npc'){
       const look = i % 3 === 2 ? cyclistLook(u(1), u(2), shirtColors) : joggerLook(u(1), u(2), u(3), shirtColors);
       const p = buildPerson(look); place(p.outer, -2.0 + i * 0.75, -0.4 * (i % 2), 0);
     }
+  } else if (view === 'ebike' || view === 'scooters'){   // delivery e-bike, dumped scooter, scooter under the branch
+    applyPose(runner, { ...RUNNER_BASE }, 1);
+    if (view === 'ebike'){
+      place(runner.outer, -1.9, 0.6, 0.3);
+      for (let i = 0; i < 2; i++){ const e = makeEbike(); place(e.mesh, -0.3 + i * 1.9, -0.4 * i, 0.9 - i * 0.5); }
+    } else {
+      place(runner.outer, -2.2, 0.4, 0.2);
+      const d = makeScooter(); place(d.mesh, -0.8, 0.6, 0.3);
+      for (let i = 0; i < 2; i++){ const u = makeScooterRider(); place(u.mesh, 0.7 + i * 1.3, -0.3 - 0.3 * i, 0.6); }
+    }
   } else if (view === 'clubs'){                // running clubs: every member in a different shirt colour
     applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -3.2, 1.5, 0);
     for (let i = 0; i < 4; i++){ const c = makeJoggerGroup(); c.anim(t * 7 + i); place(c.mesh, -2.4 + i * 1.7, -0.5 * (i % 2), 0); }
@@ -48,7 +58,7 @@ if (which === 'npc'){
     applyPose(runner, view === 'faces' ? { ...RUNNER_BASE } : runnerPose('run', 1.1, 0), 1); place(runner.outer, -2.6, 0.3, 0.2);
     for (let i = 0; i < 6; i++){ const j = makeJogger(); j.anim(t * 7 + i * 1.3); if (view === 'faces') applyPose(j.mesh.userData.person, { ...RUNNER_BASE }, 1); place(j.mesh, -1.5 + i * 0.95, -0.2 * (i % 2), 0.15); items.push(j); }
   }
-  const CAM = { heads: [[0.6, 1.8, 3.6], [0.6, 1.5, 0]], clubs: [[0, 2.2, 7.5], [0, 1.0, 0]], joggers: [[0, 1.6, 6.2], [0, 1.0, 0]], faces: [[-0.6, 1.85, 3.0], [-0.6, 1.6, 0]], cyclists: [[0.3, 1.9, 6.0], [0.3, 1.0, 0]],
+  const CAM = { heads: [[0.6, 1.8, 3.6], [0.6, 1.5, 0]], ebike: [[0.2, 1.9, 5.4], [0.2, 0.95, 0]], scooters: [[0, 1.9, 5.6], [0, 0.8, 0]], clubs: [[0, 2.2, 7.5], [0, 1.0, 0]], joggers: [[0, 1.6, 6.2], [0, 1.0, 0]], faces: [[-0.6, 1.85, 3.0], [-0.6, 1.6, 0]], cyclists: [[0.3, 1.9, 6.0], [0.3, 1.0, 0]],
                 run: [[0, 1.6, 6.2], [0, 1.0, 0]] }[view];
   SETUPS.npc = { make: [], gap: 0, cam: CAM[0], look: CAM[1] };
 }

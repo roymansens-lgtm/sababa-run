@@ -66,6 +66,17 @@ function cyclistLook(a, b, shirtColors){
   return { skin: SKINS[(a * SKINS.length) | 0], hair, face: faceFor(r, fem, hair, { glasses: r() < 0.4 }), top, bottom, shoes };
 }
 
+/* food courier on the delivery e-bike: helmet, work clothes; a = the e-bike's one random draw (shirt colour, as before) */
+function courierLook(a, shirtColors){
+  const r = seeded(seedOf(a, 0.71)), fem = r() < 0.35;
+  const hair = { ...hairFor(r, fem), kind: 'helmet', capColor: at([0xfbf5ea, 0x2fb5a8, 0xf3a33a], r) };
+  const pants = at([0x26262c, 0x2a3550, 0x3a3f47], r);
+  const [up, sole] = at([[0x26262c, 0xfbf5ea], [0x3a3f47, 0xd9d4cc], [0xfbf5ea, 0xd9d4cc]], r);
+  return { skin: at(SKINS, r), hair, face: faceFor(r, fem, hairFor(r, fem), { glasses: r() < 0.25 }),
+    top: { kind: 'tee', color: shirtColors[(a * shirtColors.length) | 0] },
+    bottom: { kind: 'leggings', color: pants, band: mix(pants, 0x000000, 0.3) }, shoes: { kind: 'sneaker', up, sole } };
+}
+
 function buildPerson(look){
   const p = buildVoxelRunner();
   p.applyStyle(look);
@@ -73,4 +84,4 @@ function buildPerson(look){
   return p;
 }
 
-export { joggerLook, cyclistLook, buildPerson, SKINS };
+export { joggerLook, cyclistLook, courierLook, buildPerson, SKINS };
