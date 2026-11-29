@@ -6,7 +6,7 @@ import { VoxelModel, voxelLOD, triCount } from '../../core/voxel.js';
 
 const WOOD = 0x8a6a4c, WOOD_D = 0x6f5238, DECK = [0xb8875a, 0xa9794f], WHITE = 0xfbf5ea, WHITE_D = 0xe9e1d2;
 const RED = 0xe2553b, GLASS = 0x22313f, GLASS_HI = 0x5a7a92, ROOF = [0xf3a33a, 0xe58e28], ROOF_EDGE = 0xd9792a;
-const BLUE = 0x1f5fbf, BUOY = [0xff6a2a, 0xffffff], GREY = 0x9aa3ab, DARK = 0x2a2a30;
+const BUOY = [0xff6a2a, 0xffffff], GREY = 0x9aa3ab, DARK = 0x2a2a30;
 
 function buildLifeguardGeometry(){
   const m = new VoxelModel(0.1);
@@ -50,19 +50,16 @@ function buildLifeguardGeometry(){
     const w = 12 - i * 2, d = 11 - i * 2;
     m.box(-w, CAB_TOP + 2 + i, -d - 1, w, CAB_TOP + 2 + i, d, ROOF[i & 1]);
   }
-  // loudspeaker on the roof edge, flag pole with an Israeli flag
+  // loudspeaker on the roof edge, flag pole with a plain white lifeguard flag (safe swimming)
   m.box(11, CAB_TOP + 2, 8, 12, CAB_TOP + 4, 9, GREY); m.box(13, CAB_TOP + 3, 8, 13, CAB_TOP + 4, 9, DARK);
   const POLE_TOP = CAB_TOP + 26;
   m.box(0, CAB_TOP + 8, 0, 0, POLE_TOP, 0, GREY);
-  const STAR = ['...X...', '..X.X..', 'XXXXXXX', '.X...X.', 'XXXXXXX', '..X.X..', '...X...'];   // Magen David, top row first
-  const fx = 1, fy = POLE_TOP - 12;
-  m.box(fx, fy, 0, fx + 17, POLE_TOP, 0, (x, y) => {
-    const yy = y - fy, xx = x - fx;
-    if (yy === 1 || yy === 2 || yy === 10 || yy === 11) return BLUE;     // the two stripes
-    const sx = xx - 5, sy = 9 - yy;
-    if (sx >= 0 && sx < 7 && sy >= 0 && sy < 7 && STAR[sy][sx] === 'X') return BLUE;
-    return WHITE;
-  });
+  m.set(0, POLE_TOP + 1, 0, WHITE_D);                                    // pole cap
+  const fx = 1, fy = POLE_TOP - 10;
+  // a soft ripple: every other column steps out of the flag plane; the fly end is a shade darker
+  m.box(fx, fy, 0, fx + 14, POLE_TOP, 0, (x) => (x - fx > 11 ? WHITE_D : WHITE));
+  for (let x = fx + 3; x <= fx + 14; x += 4) for (let y = fy; y <= POLE_TOP; y++)
+    for (const xx of [x, x + 1]) if (xx <= fx + 14){ const c = m.get(xx, y, 0).color; m.remove(xx, y, 0); m.set(xx, y, 1, c); }
 
   // ramp down to +x with treads and handrails
   const RX0 = 12, RX1 = 36;

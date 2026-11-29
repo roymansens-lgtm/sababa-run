@@ -8,8 +8,8 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 
 | Model | Used as | Notes |
 | --- | --- | --- |
-| Fan palm | scenery (beach row + street median) | **done**: 5 height variants 7–11 m, LOD |
-| Lifeguard tower | scenery on the sand | **done**: flag, ramp, lifebuoy, LOD |
+| Fan palm | scenery (beach row + street median) | **in review**: 9 arching fronds, 5 height variants 7–11 m, upright or gently leaning, LOD |
+| Lifeguard tower | scenery on the sand | **done**: white lifeguard flag, ramp, lifebuoy, LOD |
 | Beach umbrellas + loungers | scenery; lounger is also a jump obstacle | striped canopies, several colourways |
 | Lamp posts | sea wall | |
 | Sitting stairs, wooden deck, sea wall, curbs | ground | chunkier edges and plank detail |

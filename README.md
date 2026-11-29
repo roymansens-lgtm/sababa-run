@@ -37,7 +37,7 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/styles/main.css` | All UI styles (moved over unchanged from the original file). |
 | `src/core/voxel.js` | Voxel model builder: merged mesh per model, baked corner shading, coarser far versions (LOD). |
 | `src/world/models/` | New voxel models (palm, lifeguard tower). |
-| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `lifeguard`; add `&turn=1` to spin). |
+| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`; add `&turn=1` to spin). |
 | `docs/MODELS.md` | Which models are built in code and which to make in MagicaVoxel, with format and scale. |
 | `reference/original/` | The original single-file version, kept for side-by-side comparison. |
 | `tools/split-original.py` | The script that split the original file into these modules. |

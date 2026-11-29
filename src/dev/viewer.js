@@ -16,6 +16,7 @@ ground.rotation.x = -Math.PI / 2; ground.position.copy(C); ground.receiveShadow 
 
 const SETUPS = {
   palm:      { make: [() => fanPalm(9.5), () => voxelPalm(9.5, r)], gap: 4.2, cam: [0, 5.2, 15], look: [0, 5.6, 0] },
+  crown:     { make: [() => fanPalm(9.5), () => voxelPalm(9.5, r)], gap: 3.2, cam: [0, 9.6, 7.5], look: [0, 9.2, 0] },
   lifeguard: { make: [() => lifeguard(), () => voxelLifeguard()], gap: 4.4, cam: [1.2, 3.6, 10.5], look: [1.2, 2.6, 0] },
 };
 const S = SETUPS[which];
