@@ -31,12 +31,12 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/obstacles/factories.js` | Every obstacle model (`low` = jump, `high` = slide, `block` = change lane). |
 | `src/obstacles/spawn.js` | Row spawning per district and lane. |
 | `src/pickups/pickups.js` | Coins, diamonds, power-ups, the power meter and HUD bar. |
-| `src/shop/catalog.js` | Shop items, owned/equipped outfit (saved in localStorage), product art. |
-| `src/ui/` | DOM helpers, banners, and the shop screen. |
+| `src/shop/catalog.js` | Shop items, owned/equipped outfit (saved in localStorage). |
+| `src/ui/` | DOM helpers, banners, and the shop screen. `icons.js` renders each shop icon from the game's own 3D models (the item on the voxel runner, or the power's pickup), once, into a cached image. |
 | `src/game/` | Shared state `G`, game flow (start, die, pause, menu), input, and the main loop. |
 | `src/styles/main.css` | All UI styles (moved over unchanged from the original file). |
 | `src/core/voxel.js` | Voxel model builder: merged mesh per model, baked corner shading, coarser far versions (LOD). |
-| `src/world/models/` | Voxel models: palm, lifeguard tower, city bike and delivery e-bike (`bike.js`), shared e-scooter, matkot paddle, and `npc.js` (looks and poses for joggers, cyclists, couriers, scooter riders, beach-goers and pétanque players, built with the runner's builder and rig; people who never move are baked into one mesh). |
+| `src/world/models/` | Voxel models: palm, lifeguard tower, city bike and delivery e-bike (`bike.js`), shared e-scooter, matkot paddle, shop podium (a piece of Tayelet paving with blown sand), and `npc.js` (looks and poses for joggers, cyclists, couriers, scooter riders, beach-goers and pétanque players, built with the runner's builder and rig; people who never move are baked into one mesh). |
 | `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`, `runner&view=front|side|back|face|run|wide`, `outfits`, `npc&view=joggers|faces|cyclists|heads|clubs|ebike|scooters|matkot|rally|beach|petanque`; add `&turn=1` to spin). |
 | `docs/MODELS.md` | Which models are built in code and which to make in MagicaVoxel, with format and scale. |
 | `reference/original/` | The original single-file version, kept for side-by-side comparison. |

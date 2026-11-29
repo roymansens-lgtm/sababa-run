@@ -4,10 +4,13 @@ import { canvasTex } from '../core/helpers.js';
 import { G } from '../game/state.js';
 import { audio, beep } from '../audio.js';
 import { $ } from './dom.js';
-import { SHOP, pxArt, productSVG, owned, equip, styleOf, saveShop, applyUpgrades } from '../shop/catalog.js';
+import { SHOP, owned, equip, styleOf, saveShop, applyUpgrades } from '../shop/catalog.js';
 import { runner } from '../player/player.js';
+import { itemIcon } from './icons.js';
+import { voxelPodium } from '../world/models/podium.js';
 
 let shopTab = 'top';
+const PODIUM_TOP = 0.12;                  // the podium stands on the stage floor; the runner stands on the podium
 const shopStage = new THREE.Group(); shopStage.visible = false; scene.add(shopStage);
 {
   const bgTex = canvasTex(512, 512, g => {
@@ -22,10 +25,7 @@ const shopStage = new THREE.Group(); shopStage.visible = false; scene.add(shopSt
   back.position.set(0, 2.4, 3.4); back.rotation.y = Math.PI; shopStage.add(back);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshBasicMaterial({color:0x2a78d0, fog:false}));
   floor.rotation.x = -Math.PI/2; floor.position.y = 0.03; shopStage.add(floor);
-  const podium = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.2, 48), new THREE.MeshStandardMaterial({color:0x9fe0ff, roughness:0.6, emissive:0x2a78d0, emissiveIntensity:0.35}));
-  podium.position.y = -0.06; shopStage.add(podium);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.04, 8, 64), new THREE.MeshBasicMaterial({color:0xffe08a, fog:false}));
-  ring.rotation.x = Math.PI/2; ring.position.y = 0.05; shopStage.add(ring);
+  const podium = voxelPodium(); podium.rotation.y = Math.PI; podium.position.y = PODIUM_TOP; shopStage.add(podium);   // Tayelet paving with blown sand, drift toward the camera's left
 }
 function renderShop(){
   $('shopBank').textContent = G.bank; $('shopGems').textContent = G.gems;
@@ -40,17 +40,17 @@ function renderShop(){
     else if(isOn){ label = 'WEARING'; cls += ' on'; }
     else if(isOwned){ label = 'WEAR'; cls += ' equip'; }
     return `<div class="item${isOn ? ' eq' : ''}" data-id="${it.id}">
-      <div class="art-tile t${tier(it)}"><span class="disc">${pxArt(productSVG(shopTab, it), 24)}</span><em>${'★'.repeat(tier(it) + 1)}</em>${it.cur === 'gem' && !isOwned ? '<i class="rare">RARE</i>' : ''}</div>
+      <div class="art-tile t${tier(it)}"><span class="disc">${itemIcon(shopTab, it)}</span><em>${'★'.repeat(tier(it) + 1)}</em>${it.cur === 'gem' && !isOwned ? '<i class="rare">RARE</i>' : ''}</div>
       <b>${it.name}</b>${it.desc ? `<p>${it.desc}</p>` : ''}
       <button class="${cls}" data-id="${it.id}">${label}</button></div>`;
   }).join('');
   const find = (cat) => SHOP[cat].find(x => x.id === equip[cat]);
-  $('bubTop').innerHTML = pxArt(productSVG('top', find('top')), 20);
-  $('bubBottom').innerHTML = pxArt(productSVG('bottom', find('bottom')), 20);
-  $('bubHair').innerHTML = pxArt(productSVG('hair', find('hair')), 20);
-  $('bubShoes').innerHTML = pxArt(productSVG('shoes', find('shoes')), 20);
+  $('bubTop').innerHTML = itemIcon('top', find('top'));
+  $('bubBottom').innerHTML = itemIcon('bottom', find('bottom'));
+  $('bubHair').innerHTML = itemIcon('hair', find('hair'));
+  $('bubShoes').innerHTML = itemIcon('shoes', find('shoes'));
   const pw = SHOP.powers.find(x => owned.has(x.id)) || SHOP.powers[0];
-  $('bubPowers').innerHTML = pxArt(productSVG('powers', pw), 20);
+  $('bubPowers').innerHTML = itemIcon('powers', pw);
   document.querySelectorAll('.bub').forEach(bb => bb.classList.toggle('on', bb.dataset.tab === shopTab));
 }
 $('shopItems').addEventListener('click', e => {
@@ -84,4 +84,4 @@ function openShop(){
 function closeShop(){ shopStage.visible = false; G.state = 'title'; $('shop').classList.add('hide'); $('title').classList.remove('hide'); runner.outer.rotation.y = Math.PI; }
 $('shopBtn').onclick = openShop; $('shopBack').onclick = closeShop;
 
-export { shopStage, renderShop, openShop, closeShop };
+export { shopStage, renderShop, openShop, closeShop, PODIUM_TOP };

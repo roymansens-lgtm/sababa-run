@@ -367,7 +367,7 @@ function buildVoxelRunner(){
   function applyStyle(st){ for (const [mesh, name, side] of slots) mesh.geometry = partGeo(name, st, side); }
   /* build a look into the cache without showing it (avoids a hitch the first time it appears mid-run) */
   function warm(st){ for (const [, name, side] of slots) partGeo(name, st, side); }
-  return {outer, root, J, arms, applyStyle, warm};
+  return {outer, root, J, arms, parts: slots.map(([mesh, name, side]) => ({ mesh, name, side })), applyStyle, warm};
 }
 
 function applyPose(r, p, k){ for(const n in r.J){ const [o, ax] = r.J[n]; o[ax] += (p[n] - o[ax]) * k; } }

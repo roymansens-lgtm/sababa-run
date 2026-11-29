@@ -13,6 +13,7 @@ import { $, showBanner, showToast } from '../ui/dom.js';
 import { owned } from '../shop/catalog.js';
 import { runner, blob, shieldBubble } from '../player/player.js';
 import { runnerPose, applyPose } from '../player/runner.js';
+import { PODIUM_TOP } from '../ui/shop-ui.js';
 import { obstacles, SPAWN_Z, spawnRow } from '../obstacles/spawn.js';
 import { coins, gemObjs, pickups, power, grantPower, meterAdd, updatePowerHud } from '../pickups/pickups.js';
 import { die } from './flow.js';
@@ -126,7 +127,7 @@ function frame(now){
   if(G.state === 'dead') G.deadT += dt;
   const airK = Math.min(1, 0.55 + G.py*0.4);
   applyPose(runner, runnerPose(rs, G.runPhase, airK), Math.min(1, dt * (rs === 'run' || rs === 'idle' ? 22 : 12)));
-  runner.outer.position.set(G.px, G.py, 0);
+  runner.outer.position.set(G.px, G.py + (G.state === 'shop' ? PODIUM_TOP : 0), 0);   // in the shop he stands on the podium
   runner.outer.rotation.z = lerp(runner.outer.rotation.z, (LANES[G.lane] - G.px) * 0.1, Math.min(1, dt*12));
   blob.position.x = G.px; const bs = Math.max(0.4, 1 - G.py*0.25); blob.scale.set(bs, bs, bs);
 
@@ -138,8 +139,8 @@ function frame(now){
   const fovT = (camera.aspect < 0.75 ? 70 : 62) + (power.boostT > 0 ? 10 : 0);
   if(Math.abs(camera.fov - fovT) > 0.05){ camera.fov = lerp(camera.fov, fovT, Math.min(1, dt*4)); camera.updateProjectionMatrix(); }
   if(G.state === 'shop'){
-    camera.position.set(lerp(camera.position.x, 0, Math.min(1, dt*5)), lerp(camera.position.y, 1.2, Math.min(1, dt*5)), lerp(camera.position.z, -4.3, Math.min(1, dt*5)));
-    camera.lookAt(0, 1.0, 0);
+    camera.position.set(lerp(camera.position.x, 0, Math.min(1, dt*5)), lerp(camera.position.y, 1.2 + PODIUM_TOP, Math.min(1, dt*5)), lerp(camera.position.z, -4.3, Math.min(1, dt*5)));
+    camera.lookAt(0, 1.0 + PODIUM_TOP, 0);
     camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*0.22, innerWidth, innerHeight);
     runner.outer.rotation.y = Math.PI + Math.sin(clock*0.7)*0.7;
   } else {
