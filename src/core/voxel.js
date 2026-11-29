@@ -71,22 +71,39 @@ class VoxelModel {
     return this;
   }
 
-  /* jitter: per-voxel brightness variation (0.04 = ±4%), deterministic */
-  build({ jitter = 0.035, origin = [0, 0] } = {}){
+  /* jitter: per-voxel brightness variation (0.04 = ±4%), deterministic.
+     greedy: merge neighbouring faces that share a colour and have even AO (no crease nearby) into one rectangle;
+     for big flat models (buildings), with jitterBlock > 1 so the jitter varies per plaster patch, not per voxel.
+     Off by default: every other model builds exactly as before. */
+  build({ jitter = 0.035, origin = [0, 0], greedy = false, jitterBlock = 1 } = {}){
     const pos = [], nor = [], col = [], idx = [];
     const c = new THREE.Color();
-    const s = this.size;
+    const s = this.size, jb = jitterBlock;
+    const planes = greedy ? new Map() : null;
+    const emit = (F, corner, rgb, ao) => {
+      const base = pos.length / 3, [nx, ny, nz] = F.n;
+      for (let i = 0; i < 4; i++){
+        const [px, py, pz] = corner(i), a = ao[i];
+        pos.push((px - 0.5 + this.offset[0] - origin[0]) * s, py * s, (pz - 0.5 + this.offset[1] - origin[1]) * s);
+        nor.push(nx, ny, nz); col.push(rgb[0] * a, rgb[1] * a, rgb[2] * a);
+      }
+      // flip the quad diagonal so AO interpolates without a visible seam
+      if (ao[0] + ao[2] < ao[1] + ao[3]) idx.push(base, base + 1, base + 3, base + 1, base + 2, base + 3);
+      else idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
     for (const v of this.cells.values()){
       c.setHex(v.color);
       if (jitter){
-        const h = Math.sin(v.x * 12.9898 + v.y * 78.233 + v.z * 37.719) * 43758.5453;
+        const jx = Math.floor(v.x / jb), jy = Math.floor(v.y / jb), jz = Math.floor(v.z / jb);
+        const h = Math.sin(jx * 12.9898 + jy * 78.233 + jz * 37.719) * 43758.5453;
         const f = 1 + (h - Math.floor(h) - 0.5) * 2 * jitter;
         c.r *= f; c.g *= f; c.b *= f;
       }
-      for (const F of FACES){
-        const [nx, ny, nz] = F.n;
+      const rgb = [c.r, c.g, c.b];
+      for (let fi = 0; fi < 6; fi++){
+        const F = FACES[fi], [nx, ny, nz] = F.n;
         if (this.has(v.x + nx, v.y + ny, v.z + nz)) continue;
-        const base = pos.length / 3, ao = [];
+        const ao = [];
         for (const k of F.c){
           // neighbours around this corner, one step out along the normal
           const dx = k[0] ? 1 : -1, dy = k[1] ? 1 : -1, dz = k[2] ? 1 : -1;
@@ -95,15 +112,43 @@ class VoxelModel {
           if (nx){ s1 = this.has(ox, v.y + dy, oz); s2 = this.has(ox, oy, v.z + dz); cr = this.has(ox, v.y + dy, v.z + dz); }
           else if (ny){ s1 = this.has(v.x + dx, oy, oz); s2 = this.has(ox, oy, v.z + dz); cr = this.has(v.x + dx, oy, v.z + dz); }
           else { s1 = this.has(v.x + dx, oy, oz); s2 = this.has(ox, v.y + dy, oz); cr = this.has(v.x + dx, v.y + dy, oz); }
-          const a = AO_LEVELS[s1 && s2 ? 0 : 3 - (s1 + s2 + cr)];
-          ao.push(a);
-          pos.push((v.x + k[0] - 0.5 + this.offset[0] - origin[0]) * s, (v.y + k[1]) * s, (v.z + k[2] - 0.5 + this.offset[1] - origin[1]) * s);
-          nor.push(nx, ny, nz);
-          col.push(c.r * a, c.g * a, c.b * a);
+          ao.push(AO_LEVELS[s1 && s2 ? 0 : 3 - (s1 + s2 + cr)]);
         }
-        // flip the quad diagonal so AO interpolates without a visible seam
-        if (ao[0] + ao[2] < ao[1] + ao[3]) idx.push(base, base + 1, base + 3, base + 1, base + 2, base + 3);
-        else idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        if (greedy){
+          const ax = nx ? 0 : ny ? 1 : 2, u = ax === 0 ? 1 : 0, w = ax === 2 ? 1 : 2;
+          // AO may only be stretched along an axis it does not change along (corners that differ only in that axis agree)
+          let canU = true, canW = true;
+          for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++){
+            const ki = F.c[i], kj = F.c[j];
+            if (ki[w] === kj[w] && ki[u] !== kj[u] && ao[i] !== ao[j]) canU = false;
+            if (ki[u] === kj[u] && ki[w] !== kj[w] && ao[i] !== ao[j]) canW = false;
+          }
+          if (canU || canW){
+            const P = [v.x, v.y, v.z], pk = fi * 4096 + P[ax] + 2048;
+            let pl = planes.get(pk); if (!pl) planes.set(pk, pl = { F, ax, u, w, at: P[ax], cells: new Map() });
+            pl.cells.set(P[u] * 4096 + P[w], { a: P[u], b: P[w], key: v.color + ':' + ao.join(',') + ':' + rgb[0].toFixed(5) + ':' + canU + canW, rgb, ao, canU, canW });
+            continue;
+          }
+        }
+        emit(F, i => { const k = F.c[i]; return [v.x + k[0], v.y + k[1], v.z + k[2]]; }, rgb, ao);
+      }
+    }
+    if (greedy) for (const pl of planes.values()){
+      const done = new Set(), { F, ax, u, w } = pl;
+      const at = (a, b) => pl.cells.get(a * 4096 + b);
+      const cells = [...pl.cells.values()].sort((p, q) => p.b - q.b || p.a - q.a);
+      for (const c0 of cells){
+        const k0 = c0.a * 4096 + c0.b; if (done.has(k0)) continue;
+        const same = (a, b) => { const q = at(a, b); return q && !done.has(a * 4096 + b) && q.key === c0.key; };
+        let du = 1; if (c0.canU) while (same(c0.a + du, c0.b)) du++;
+        let dv = 1; if (c0.canW) grow: for (;;){ for (let i = 0; i < du; i++) if (!same(c0.a + i, c0.b + dv)) break grow; dv++; }
+        for (let j = 0; j < dv; j++) for (let i = 0; i < du; i++) done.add((c0.a + i) * 4096 + c0.b + j);
+        const aoq = c0.ao;
+        emit(F, i => {
+          const k = F.c[i], out = [0, 0, 0];
+          out[ax] = pl.at + k[ax]; out[u] = c0.a + k[u] * du; out[w] = c0.b + k[w] * dv;
+          return out;
+        }, c0.rgb, aoq);
       }
     }
     const g = new THREE.BufferGeometry();

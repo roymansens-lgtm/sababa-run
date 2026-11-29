@@ -159,4 +159,4 @@ function buildBenches(){
   for(let i=0;i<10;i++){ const b = bench(); b.position.set(3.75, 0, -2 - i*18); b.rotation.y = -Math.PI/2; recycle(b, 180, 14, {d:[1]}); }
 }
 
-export { ficus, ficusLeaf, ficusBark, leafGeo, rothKiosk, bench, buildRothschild, buildBenches };
+export { ficus, ficusLeaf, ficusBark, leafGeo, rothKiosk, bench, bauhaus, buildRothschild, buildBenches };

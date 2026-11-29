@@ -4,6 +4,10 @@ import { scene, camera } from '../core/scene.js';
 import { updateLighting, castShadows, render } from '../core/lighting.js';
 import { M } from '../core/helpers.js';
 import { lifeguard, fanPalm } from '../world/tayelet.js';
+import { rothKiosk, ficus, bauhaus } from '../world/rothschild.js';
+import { voxelBauhaus } from '../world/models/bauhaus.js';
+import { voxelFicus } from '../world/models/ficus.js';
+import { voxelKiosk } from '../world/models/kiosk.js';
 import { voxelPalm } from '../world/models/palm.js';
 import { voxelLifeguard } from '../world/models/lifeguard.js';
 import { buildVoxelRunner, runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
@@ -15,6 +19,8 @@ import { sceneAnims } from '../world/anims.js';
 import { joggerLook, cyclistLook, buildPerson } from '../world/models/npc.js';
 import { shirtColors } from '../world/people.js';
 import { makePowerup } from '../pickups/pickups.js';
+import { runner as gameRunner, blob as gameBlob } from '../player/player.js';
+gameRunner.outer.visible = false; gameBlob.visible = false;                       // importing the pickups brings in the game's own runner: keep it out of the shots
 
 const q = new URLSearchParams(location.search), which = q.get('model') || 'palm', turn = q.get('turn') === '1';
 const C = new THREE.Vector3(0, 0, -14);                       // inside the sun's shadow box
@@ -27,6 +33,12 @@ const SETUPS = {
   palm:      { make: [() => fanPalm(9.5), () => voxelPalm(9.5, r)], gap: 4.2, cam: [0, 5.2, 15], look: [0, 5.6, 0] },
   crown:     { make: [() => fanPalm(9.5), () => voxelPalm(9.5, r)], gap: 3.2, cam: [0, 9.6, 7.5], look: [0, 9.2, 0] },
   lifeguard: { make: [() => lifeguard(), () => voxelLifeguard()], gap: 4.4, cam: [1.2, 3.6, 10.5], look: [1.2, 2.6, 0] },
+  ficus:     { make: [() => ficus(), () => voxelFicus(r)], gap: 5.2, cam: [0.6, 4.2, 15.5], look: [0.6, 3.6, 0], runner: [8.6, 1.5, -0.4], d: 1 },
+  ficusup:   { make: [() => voxelFicus(r)], gap: 0, cam: [1.5, 1.7, 7.5], look: [0, 6.5, -2], runner: [1.8, 2.5, 0.3], d: 1 },   // looking up from under the canopy
+  bauhaus:   { make: [() => bauhaus(10, 11, 13, 1), () => { const b = voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1)); console.info('[bauhaus] near triangles', b.userData.tris); return b; }],
+               gap: 7.5, cam: [-6, 5.5, 22], look: [1.0, 5.5, 0], runner: [-0.6, 7.2, 0.3], d: 1 },
+  bauhausst: { make: [() => voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1))], gap: 0, cam: [-15, 3.2, 13], look: [0, 6.2, -1.5], runner: [-6.5, 5.5, -0.6], d: 1 },   // from the street, as you run past
+  kiosk:     { make: [() => rothKiosk(), () => voxelKiosk()], gap: 2.6, cam: [0.4, 2.6, 7.4], look: [0.4, 1.4, -0.6], runner: [4.6, 0.9, -0.5], d: 1 },
 };
 /* NPCs: ?model=npc&view=joggers|faces|cyclists|run (the real game obstacles, next to the runner) */
 if (which === 'npc'){
@@ -121,6 +133,12 @@ if (which === 'runner'){
 }
 const S = SETUPS[which];
 const models = S.make.map((f, i) => { const o = f(); o.position.set(C.x + (i ? S.gap : -S.gap), C.y, C.z); scene.add(o); castShadows(o); o.traverse(m => { if (m.isMesh) m.receiveShadow = true; }); return o; });
+if (S.runner){                                   // the runner beside the new model, for scale
+  const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, { ...RUNNER_BASE }, 1);
+  rr.outer.position.set(C.x + S.runner[0], C.y, C.z + S.runner[1]); rr.outer.rotation.y = S.runner[2]; scene.add(rr.outer); castShadows(rr.outer);
+}
+const LOOK_D = Number(q.get('d') ?? S.d ?? 0);    // which district's lighting look (0 Tayelet, 1 Rothschild)
+if (q.get('ry')) models.forEach(m => { m.rotation.y = Number(q.get('ry')); });   // fixed turn, e.g. a 3/4 back view
 
 camera.position.set(C.x + S.cam[0], C.y + S.cam[1], C.z + S.cam[2]);
 camera.lookAt(C.x + S.look[0], C.y + S.look[1], C.z + S.look[2]);
@@ -130,7 +148,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (turn) models.forEach(m => { m.rotation.y += dt * 0.5; });
-  updateLighting(dt, 0, base, null);
+  updateLighting(dt, LOOK_D, base, null);
   render();
   window.__frames = (window.__frames || 0) + 1;
 }
