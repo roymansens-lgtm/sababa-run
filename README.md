@@ -93,7 +93,21 @@ the whole game reads as one set.
 - Triangle budget (near version): big hero props ≤ ~15k (tower 14.6k, palm ~10k), vehicles ≤ ~8k, characters ≤ ~6k, small props ≤ ~2k. Far versions about a third.
 - Shared geometry for repeats (5 palm variants for the whole street), ready for instancing.
 
-### 6. How to check a model
+### 6. Faces (runner and every NPC)
+Heads are 8 × 8 voxels on the character grid. From top to bottom the front of the head is always:
+hair (row 4 and up, headbands sit here too), **one row of bare forehead**, brows, two rows of eyes, nose,
+then the mouth rows.
+- **Eyes**: 2 × 2 dark voxels with **one white highlight in the top-left corner** of both eyes.
+- **Brows**: one row, never touching the hair (the bare forehead row keeps them apart). Warmer and lighter than
+  dark hair (runner `5c3a24` on `2b1c14` hair), a little darker than blonde or grey hair.
+- **Nose**: one protruding row. NPC noses are plain skin colour, shaped only by the baked AO.
+- **Mouth**: dark brown (`3d2418`), **never red**. The runner has the open grin (one row of white teeth
+  between two mouth lines); NPCs have a closed smile.
+- **Beards** start **below the nose**: at least two rows of clean skin under the eyes on both cheeks,
+  sideburns 1 voxel wide. Stubble is a neutral mix of skin and hair colour, never a darker or redder skin tone.
+- Only the runner has the grin and the tattoo sleeve, so he never looks cloned.
+
+### 7. How to check a model
 `npm run dev`, then `/viewer.html?model=<name>`: original vs new under the game's lighting. A model is done when it sits next to the palm and the tower without looking flatter, smoother or noisier than they do.
 
 ## Regression check

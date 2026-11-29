@@ -144,9 +144,9 @@ function makeWorksite(){
   for(const x of [-0.75, 0.75]){ put(g, new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.45, 12), orange), x, 0.22, 0.35); put(g, new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.08, 12), M(0xffffff, 0.6)), x, 0.24, 0.35); }
   return {mesh:g, kind:'high', len:0.5};
 }
-function makeJogger(){
+function makeJogger(avoid){
   const a = rnd(), b = rnd(), c = rnd();                       // same three draws as the old jogger (skin, shirt, cap)
-  const g = new THREE.Group(), p = buildPerson(joggerLook(a, b, c, shirtColors));
+  const g = new THREE.Group(), p = buildPerson(joggerLook(a, b, c, shirtColors, avoid));
   g.add(p.outer); g.userData.person = p;
   const run = t => applyPose(p, runnerPose('run', t * 11, 0), 1);
   run(a * 6);
@@ -184,9 +184,9 @@ function makeCart(){
 }
 // a running club: 2–3 joggers together in one lane
 function makeJoggerGroup(){
-  const g = new THREE.Group(), n = rnd() < 0.5 ? 2 : 3, members = [];
+  const g = new THREE.Group(), n = rnd() < 0.5 ? 2 : 3, members = [], shirts = new Set();
   const spots = n === 2 ? [[-0.42, 0.3], [0.42, -0.3]] : [[-0.5, 0.5], [0.5, 0.3], [0, -0.6]];
-  for(let i=0;i<n;i++){ const j = makeJogger(); j.mesh.position.set(spots[i][0], 0, spots[i][1]); g.add(j.mesh); members.push({j, off: rnd()*6}); }
+  for(let i=0;i<n;i++){ const j = makeJogger(shirts); j.mesh.position.set(spots[i][0], 0, spots[i][1]); g.add(j.mesh); members.push({j, off: rnd()*6}); }
   return {mesh:g, kind:'block', len:1.9, extra:2.5, anim:(t) => members.forEach(m => m.j.anim(t + m.off))};
 }
 function makeEbike(){

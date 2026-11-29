@@ -47,6 +47,7 @@ const h3 = (x, y, z) => { const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.7
 const pick = (list, x, y, z) => list[Math.floor(h3(x, y, z) * list.length) % list.length];
 const mul = (hex, f) => { const c = new THREE.Color(hex).multiplyScalar(f); return (Math.min(255, c.r * 255 | 0) << 16) | (Math.min(255, c.g * 255 | 0) << 8) | Math.min(255, c.b * 255 | 0); };
 const tones = hex => [hex, mul(hex, 0.94), mul(hex, 1.04)];
+const blend = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 const bottomColor = B => B.kind === 'jeans' ? DENIM[0] : B.color ?? (B.tex === 'black' ? 0x26262c : 0xff2e93);
 const bandColor = B => B.band ?? (B.kind === 'leggings' && !B.color ? (B.tex === 'black' ? 0x111114 : 0xc41f72) : mul(bottomColor(B), 0.8));
 const stripeOf = B => B.stripe ?? LEG_STRIPE[B.tex];
@@ -55,7 +56,7 @@ const isTights = B => B.kind === 'leggings' || B.kind === 'capri';
    (st.skin = hex; st.face = {beard: 'short'|'stubble'|'none', mouth: 'grin'|'smile', tattoo, glasses, band, brow}) */
 const RUNNER_SKIN = { s: SKIN, d: SKIN_D, l: SKIN_L, n: SKIN_D };
 const RUNNER_FACE = { beard: 'short', mouth: 'grin', tattoo: true, brow: BROW };
-const skinOf = st => st.skin == null ? RUNNER_SKIN : { s: st.skin, d: mul(st.skin, 0.84), l: mul(st.skin, 1.05), n: mul(st.skin, 0.93) };
+const skinOf = st => st.skin == null ? RUNNER_SKIN : { s: st.skin, d: mul(st.skin, 0.84), l: mul(st.skin, 1.05), n: st.skin };   // NPC nose: skin colour, shaped by AO only
 const faceOf = st => st.face ?? RUNNER_FACE;
 
 /* build and move a part so its joint pivot is at the origin; (cx, cz) = voxel-space x/z centre */
@@ -96,7 +97,8 @@ const PARTS = {
     F(-1, -1, K.n, 4); F(0, -1, K.n, 4); F(-1, 0, K.l, 4); F(0, 0, K.l, 4);
     // short beard: sideburns, cheeks below the nose, moustache, chin; open smile with teeth
     if (FX.beard !== 'none'){
-      const bcol = FX.beard === 'stubble' ? [mul(K.s, 0.72), mul(K.s, 0.66)] : FX.beardColor ? [FX.beardColor, mul(FX.beardColor, 1.12)] : BEARD;
+      const bc = FX.beardColor ?? BEARD[0];
+      const bcol = FX.beard === 'stubble' ? [blend(K.s, bc, 0.45), blend(K.s, bc, 0.52)] : FX.beardColor ? [bc, mul(bc, 1.12)] : BEARD;
       const bd = (x, y, z) => m.set(x, y, z, pick(bcol, x, y, z));
       for (let z = -1; z <= 3; z++) for (let y = -4; y <= -3; y++) for (const x of [-4, 3]) bd(x, y, z);   // jaw line, from the bottom of the nose down
       for (let y = -2; y <= 0; y++) for (const x of [-4, 3]) bd(x, y, 2);                          // thin sideburns join hair and beard
@@ -113,7 +115,13 @@ const PARTS = {
     for (let x = -4; x <= 3; x++) for (let z = -3; z <= 2; z++) fade(x, 3, z);   // front row 3 stays skin: forehead
     for (let z = -3; z <= 2; z++) for (let y = 1; y <= 2; y++){ fade(-4, y, z); fade(3, y, z); }
     for (let x = -4; x <= 3; x++) for (let y = -2; y <= 2; y++) fade(x, y, -3);
-    const band = () => { if (FX.band) for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++) if (x === -4 || x === 3 || z === -3 || z === 3) m.set(x, 3, z, FX.band); };
+    const band = () => {                                                          // headband sits on the hair (row 4), the forehead row stays bare
+      if (!FX.band) return;
+      for (let x = -6; x <= 5; x++) for (let z = -6; z <= 5; z++){
+        if (!m.has(x, 4, z)) continue;
+        if (!m.has(x + 1, 4, z) || !m.has(x - 1, 4, z) || !m.has(x, 4, z + 1) || !m.has(x, 4, z - 1)) m.set(x, 4, z, FX.band);
+      }
+    };
     if (H.kind === 'buzz'){
       for (let x = -4; x <= 3; x++) for (let z = -3; z <= 3; z++) fade(x, 4, z);
       band(); return finish(m, -0.5, 0);
@@ -165,7 +173,7 @@ const PARTS = {
     m.box(-4, 0, -2, 3, 8, 2, (x, y, z) => {
       if (T.kind === 'crop' && y <= 2) return x === -1 && y === 1 && z === 2 ? K.d : K.s;   // bare midriff, navel
       if (T.kind === 'tank' && (x === -4 || x === 3) && y >= 6) return K.s;                    // bare shoulders
-      if (T.bib && z === 2 && y >= 3 && y <= 5 && x >= -2 && x <= 1) return y === 5 ? 0xe2553b : y === 4 && x !== -1 ? 0x1d2230 : 0xfbf5ea;   // race bib: red header, number strip
+      if (T.bib && z === 2 && y >= 3 && y <= 5 && x >= -2 && x <= 1) return y === 5 && (x === -2 || x === 1) ? 0xb8bcc2 : y === 4 && (x === -1 || x === 0) ? 0x1d2230 : 0xfbf5ea;   // race bib: pins, number
       if (z === 2 && y === 8 && (x === -1 || x === 0)) return K.s;                              // neckline
       if (T.kind === 'tank' && z === 2 && y === 7 && (x === -1 || x === 0)) return K.s;
       if (y === (T.kind === 'crop' ? 3 : 0) || (y === 8 && (z === -2 || x === -2 || x === 1))) return sh;   // hem, collar

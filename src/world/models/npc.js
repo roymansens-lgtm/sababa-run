@@ -29,15 +29,20 @@ function hairFor(r, fem){
 }
 function faceFor(r, fem, hair, extra = {}){
   const beard = fem ? 'none' : at(['none', 'none', 'stubble', 'short'], r);
-  const brow = mix(hair.color, 0x5c3a24, hair.color === 0xa8a49e ? 0.3 : 0.5);
+  /* face rules (README style guide): brows read apart from the hair, warmer and lighter than dark hair,
+     darker than blonde or grey hair */
+  const lum = new THREE.Color(hair.color).getHSL({}).l;
+  const brow = lum < 0.25 ? mix(hair.color, 0x7a4a2c, 0.55) : mix(hair.color, 0x4a2f1e, 0.6);
   return { beard, beardColor: mix(hair.color, 0x2b1c14, 0.5), mouth: 'smile', tattoo: false, brow, ...extra };
 }
 
 /* jogger: running kit. a, b, c = the jogger's three random draws */
-function joggerLook(a, b, c, shirtColors){
+function joggerLook(a, b, c, shirtColors, avoid = null){
   const r = seeded(seedOf(a, b, c)), fem = r() < 0.5;
   const hair = hairFor(r, fem);
-  const shirt = r() < 0.4 ? shirtColors[(b * shirtColors.length) | 0] : at(SPORT, r);
+  let shirt = r() < 0.4 ? shirtColors[(b * shirtColors.length) | 0] : at(SPORT, r);
+  if (avoid && avoid.has(shirt)) shirt = SPORT.find(c => !avoid.has(c));             // running club: everyone in a different colour
+  if (avoid) avoid.add(shirt);
   const top = fem ? { kind: at(['crop', 'tank', 'tee'], r), color: shirt } : { kind: at(['tee', 'tee', 'tank'], r), color: shirt };
   if (top.kind !== 'crop' && r() < 0.3) top.bib = true;
   const tights = fem && r() < 0.6;
