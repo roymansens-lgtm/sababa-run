@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { M, box, put, grp, canvasTex, rnd } from '../core/helpers.js';
 import { person, paddle, skinTones, shirtColors } from '../world/people.js';
-import { ficusBark, ficusLeaf, leafGeo, rothKiosk } from '../world/rothschild.js';
+import { ficusBark, ficusLeaf, leafGeo } from '../world/rothschild.js';
+import { voxelKiosk } from '../world/models/kiosk.js';
 import { rug } from '../world/jaffa.js';
 import { makeMotorbike } from '../world/traffic.js';
 import { buildPerson, joggerLook, cyclistLook, courierLook, beachLook, elderLook, draws, posed, bakePerson, holdPaddle, paddleSpot, swing } from '../world/models/npc.js';
@@ -198,7 +199,7 @@ function makeEbike(){
   applyPose(p, pose, 1);
   return {mesh:g, kind:'block', len:1.8, extra:5};
 }
-function makeKioskObstacle(){ const k = rothKiosk(); k.scale.set(0.85, 1, 0.85); return {mesh:k, kind:'block', len:2.0}; }
+function makeKioskObstacle(){ return {mesh: voxelKiosk(), kind:'block', len:2.0}; }   // Rothschild kiosk with its café set (no draws, as before)
 // Jaffa: a group hanging out and smoking in your lane (change lane)
 const smokeMat = new THREE.MeshBasicMaterial({color:0xe8eef2, transparent:true, opacity:.55, depthWrite:false});
 function makeSmokers(){

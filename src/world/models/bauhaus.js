@@ -10,18 +10,20 @@
    Origin: bottom centre; the building's near end faces +Z (the runner). */
 import * as THREE from 'three';
 import { VoxelModel, voxelLOD } from '../../core/voxel.js';
+import { quality } from '../../core/lighting.js';
+const LOD_K = quality === 'low' ? 0.7 : 1;                                  // phones switch to the lighter versions sooner
 
 const BODY = [0xfbf7ef, 0xf8f4ec, 0xf4ead6, 0xf2e6d2], SHADE = [0xe9e1d2, 0xe6ded0, 0xe2d6bc, 0xdfd2b8];
 const ACCENT = [null, 0xa9cfe0, null, 0xf0b9a6];
 const GLASS = [0x4f6a80, 0x5a7a92], GLASS_HI = 0x8aa4b8, SHOP = 0x7d98ad, FRAME = 0xf0ebe2, SHUTTER = 0xcfc9bd, DARK = 0x5f5a52, PILOTI = 0x8c8a86;
 const ROOF = 0xd9d2c4, PANEL = 0x2d4a6e, TANK = 0xe8e8e4, METAL = 0x9aa3ab, AC = 0xd6d6d0, AC_D = 0x6f7378;
 
-function buildBauhaus(w, d, h, side, look){
+function buildBauhaus(w, d, h, side, look, flip = false){
   const S = 0.2, m = new VoxelModel(S);
   const W = Math.round(w / S), D = Math.round(d / S), FH = 16, floors = Math.max(2, Math.floor(h / 3.2)), H = floors * FH;
   const hw = Math.floor(W / 2), hd = Math.floor(D / 2), R = Math.round(Math.min(W, D) * 0.3), P = 6;   // corner radius, balcony depth
   const cx0 = -hw + R, cz0 = hd - R;                                         // centre of the rounded corner (street side, near end)
-  const set = (x, y, z, c) => m.set(side > 0 ? x : -x, y, z, c);             // build for street at -x, mirror for the other side
+  const set = (x, y, z, c) => m.set(side > 0 ? x : -x, y, flip ? -z : z, c);  // build for street at -x, mirror for the other side; flip = corner at the far end
   const inside = (x, z) => {
     if (Math.abs(x) > hw || Math.abs(z) > hd) return false;
     if (x < cx0 && z > cz0) return (x - cx0) ** 2 + (z - cz0) ** 2 <= R * R;
@@ -93,13 +95,26 @@ function buildBauhaus(w, d, h, side, look){
     const y = f * FH + 2;
     for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++){ set(ax + i, y + j, hd + 1, j === 1 && i > 0 && i < 3 ? AC_D : AC); set(ax + i, y + j, hd + 2, AC); }
   }
-  return { near: m.build({ greedy: true, jitterBlock: 8 }), far: m.downsample(2).build({ greedy: true, jitterBlock: 4 }) };
+  return { near: m.build({ greedy: true, jitterBlock: 8 }), far: m.downsample(2).build({ greedy: true, jitterBlock: 4 }), vfar: m.downsample(4).build({ greedy: true, jitterBlock: 2 }) };
 }
 
-function voxelBauhaus(w, d, h, side, look){
-  const G = buildBauhaus(w, d, h, side, look), g = new THREE.Group();
-  g.add(voxelLOD([[G.near, 0], [G.far, 45]]));
-  g.userData.tris = G.near.index.count / 3;
+/* Buildings are unique (each keeps its own size), about 0.1 s each to build, so they are built in the background:
+   voxelBauhaus returns the (empty) group at once and a queue fills it in ~8 ms slices with pauses between, starting
+   at load (the game opens on the Tayelet, far from Rothschild). Shadows are switched on as each one lands. */
+const queue = [];
+function pump(){
+  const t = performance.now();
+  while (queue.length && performance.now() - t < 8) queue.shift()();
+  if (queue.length) setTimeout(pump, 16);                                    // leave every other frame alone
+}
+function voxelBauhaus(w, d, h, side, look, flip = false){
+  const g = new THREE.Group();
+  queue.push(() => {
+    const G = buildBauhaus(w, d, h, side, look, flip), lod = voxelLOD([[G.near, 0], [G.far, 24 * LOD_K], [G.vfar, 55 * LOD_K]]);   // they stand 14 m+ to the side: only the nearest few need full detail
+    lod.traverse(o => { if (o.isMesh){ o.castShadow = quality !== 'low'; o.receiveShadow = true; } });   // phones: the trees' shadows matter, the buildings' fall off the lanes
+    g.add(lod); g.userData.tris = G.near.index.count / 3;
+  });
+  if (queue.length === 1) setTimeout(pump, 50);
   return g;
 }
 export { voxelBauhaus };

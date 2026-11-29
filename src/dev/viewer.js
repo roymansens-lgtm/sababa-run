@@ -35,7 +35,7 @@ const SETUPS = {
   lifeguard: { make: [() => lifeguard(), () => voxelLifeguard()], gap: 4.4, cam: [1.2, 3.6, 10.5], look: [1.2, 2.6, 0] },
   ficus:     { make: [() => ficus(), () => voxelFicus(r)], gap: 5.2, cam: [0.6, 4.2, 15.5], look: [0.6, 3.6, 0], runner: [8.6, 1.5, -0.4], d: 1 },
   ficusup:   { make: [() => voxelFicus(r)], gap: 0, cam: [1.5, 1.7, 7.5], look: [0, 6.5, -2], runner: [1.8, 2.5, 0.3], d: 1 },   // looking up from under the canopy
-  bauhaus:   { make: [() => bauhaus(10, 11, 13, 1), () => { const b = voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1)); console.info('[bauhaus] near triangles', b.userData.tris); return b; }],
+  bauhaus:   { make: [() => bauhaus(10, 11, 13, 1), () => voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1))],
                gap: 7.5, cam: [-6, 5.5, 22], look: [1.0, 5.5, 0], runner: [-0.6, 7.2, 0.3], d: 1 },
   bauhausst: { make: [() => voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1))], gap: 0, cam: [-15, 3.2, 13], look: [0, 6.2, -1.5], runner: [-6.5, 5.5, -0.6], d: 1 },   // from the street, as you run past
   kiosk:     { make: [() => rothKiosk(), () => voxelKiosk()], gap: 2.6, cam: [0.4, 2.6, 7.4], look: [0.4, 1.4, -0.6], runner: [4.6, 0.9, -0.5], d: 1 },

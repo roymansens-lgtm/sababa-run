@@ -7,6 +7,8 @@
    Origin: bottom centre of the trunk. */
 import * as THREE from 'three';
 import { VoxelModel, voxelLOD, seeded, triCount, mergeVoxelGeometries } from '../../core/voxel.js';
+import { quality } from '../../core/lighting.js';
+const LOD_K = quality === 'low' ? 0.7 : 1;                                  // phones switch to the lighter versions sooner
 
 const BARK = [0x8a7d6e, 0x7d7163, 0x968a7a], BARK_D = 0x6b6055, ROOT = 0x75695c, AIR = [0x6f6357, 0x7d7163];
 const LEAF = [0x3f6b3a, 0x4f7a4a, 0x355e33, 0x45733f], LEAF_TOP = [0x5c8a50, 0x548446], LEAF_UNDER = [0x2f5230, 0x2a4a2b];
@@ -62,6 +64,7 @@ function buildFicusGeometry(variant){
     near: mergeVoxelGeometries([m.build(), L.build()]),
     mid: mergeVoxelGeometries([m.downsample(2).build(), L.downsample(2).build()]),
     far: mergeVoxelGeometries([m.downsample(4).build(), L.downsample(3).build()]),
+    vfar: mergeVoxelGeometries([m.downsample(8).build(), L.downsample(5).build()]),       // a silhouette for the far end of the street
   };
 }
 
@@ -69,7 +72,7 @@ const GEO = [];
 function geo(v){
   if (!GEO[v]){
     GEO[v] = buildFicusGeometry(v);
-    if (import.meta.env.DEV) console.info('[ficus] variant', v, 'triangles near/mid/far:', triCount(GEO[v].near), triCount(GEO[v].mid), triCount(GEO[v].far));
+    if (import.meta.env.DEV) console.info('[ficus] variant', v, 'triangles near/mid/far/vfar:', triCount(GEO[v].near), triCount(GEO[v].mid), triCount(GEO[v].far), triCount(GEO[v].vfar));
   }
   return GEO[v];
 }
@@ -77,7 +80,7 @@ function geo(v){
 function voxelFicus(rnd){
   const d = Array.from({ length: 27 }, rnd);
   const G = geo(Math.floor(d[0] * 4) % 4), g = new THREE.Group();
-  const lod = voxelLOD([[G.near, 0], [G.mid, 18], [G.far, 55]]);
+  const lod = voxelLOD([[G.near, 0], [G.mid, 14 * LOD_K], [G.far, 35 * LOD_K], [G.vfar, 70 * LOD_K]]);
   lod.rotation.y = d[1] * Math.PI * 2; lod.scale.setScalar(0.92 + d[2] * 0.16);
   g.add(lod);
   return g;

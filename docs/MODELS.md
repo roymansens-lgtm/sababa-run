@@ -1,4 +1,4 @@
-# Tayelet models: who builds what
+# Models: who builds what
 
 Everything is voxel art. Models built in code use the voxel builder (`src/core/voxel.js`): one merged
 mesh per model, baked corner shading (ambient occlusion), and a coarser far version (LOD).
@@ -8,7 +8,7 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 
 | Model | Used as | Notes |
 | --- | --- | --- |
-| Fan palm | scenery (beach row + street median) | **in review**: 9 arching fronds, 5 height variants 7–11 m, upright or gently leaning, LOD |
+| Fan palm | scenery (beach row + street median) | **done**: 9 arching fronds, 5 height variants 7–11 m, upright or gently leaning, LOD |
 | Lifeguard tower | scenery on the sand | **done**: white lifeguard flag, ramp, lifebuoy, LOD |
 | Beach umbrellas + loungers | scenery; lounger is also a jump obstacle | striped canopies, several colourways |
 | Lamp posts | sea wall | |
@@ -16,16 +16,25 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 | Hotels / apartment blocks | skyline on the city side | procedural: balconies, windows, AC units, rooftops, a few heights |
 | City bus, cars, taxi | road traffic | generic, no real operator branding |
 | E-scooter, delivery e-bike, city bike | obstacles | done (with voxel riders) |
-| Matkot paddles + ball | part of the matkot obstacle | paddle done (`paddle.js`, 0.05 m); **in review** |
+| Matkot paddles + ball | part of the matkot obstacle | paddle done (`paddle.js`, 0.05 m) |
 | Coin, diamond, power-up icons | pickups | already voxel-style; gets the shading pass |
 | Breakwater rocks | sea | |
+
+### Rothschild
+| Model | Used as | Notes |
+| --- | --- | --- |
+| Ficus | boulevard rows | **done** (`ficus.js`): fused trunk, buttress and air roots, wide dome canopy (0.2 m leaf blocks) with gaps; 4 variants, 4 LOD levels; 18 m apart per side, rows staggered |
+| Bauhaus apartment building | both sides of the street | **done** (`bauhaus.js`, 0.2 m, greedy): rounded corner, wrap-around balconies, strip windows, shutters, stairwell window, pilotis or shopfront, roof room, solar heaters, AC; 4 looks, neighbours never repeat, every other one mirrored |
+| Kiosk | centre-lane obstacle | **done** (`kiosk.js`): green pitched roof, serving window, menu board, coffee machine, fridge, café set |
+| Skyline towers | backdrop | **done** (in `rothschild.js`): glass, round, triangular and white towers, hazy, merged per 48 m |
+| Bench + sitter, worksite, low branch, café table | scenery / obstacles | still the original models |
 
 ## Better made by you in MagicaVoxel
 
 | Model | Why | Size |
 | --- | --- | --- |
 | **The runner** (hero) | **Now built in code** (in review) from the cover art. A hand-made MagicaVoxel version can still replace it later, using the part split below. | about 40 voxels tall at 0.05 m |
-| People: joggers, beach-goers, riders, matkot players (optional) | Now built in code with the runner's builder (joggers, cyclists, riders done; beach-goers and pétanque players in review: swimwear, bare feet, bald / kova tembel, static ones baked into one mesh); hand-made ones can still replace them. | about 40 voxels tall at 0.05 m |
+| People: joggers, beach-goers, riders, matkot players (optional) | Now built in code with the runner's builder (joggers, cyclists, riders done; beach-goers and pétanque players done: swimwear, bare feet, bald / kova tembel, static ones baked into one mesh); hand-made ones can still replace them. | about 40 voxels tall at 0.05 m |
 
 ### Runner: how to split it so it can still animate
 The runner is animated by rotating body parts, so make **one `.vox` file per part** (or one file with

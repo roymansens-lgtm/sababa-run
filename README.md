@@ -50,7 +50,8 @@ the whole game reads as one set.
 ### 1. Grid
 | | Voxel edge | Voxels per metre | Why |
 | --- | --- | --- | --- |
-| Scenery, props, vehicles | **0.1 m** | 10 | palm, lifeguard tower |
+| Scenery, props, vehicles | **0.1 m** | 10 | palm, lifeguard tower, kiosk, ficus trunk and limbs |
+| Big structures: buildings, tree canopies | **0.2 m** | 5 | Bauhaus buildings, ficus leaf masses. Exactly twice the scenery grid. At 0.1 m a 9 m canopy or a 12 × 15 m facade costs 30–40k triangles; window bands, parapets and floor slabs are all multiples of 20 cm anyway. |
 | Characters (runner, people) and what they ride or hold (bikes, scooters, paddles) | **0.05 m** | 20 | exactly half the scenery grid: a 2×2×2 block of character voxels = 1 scenery voxel. Characters are always close to the camera and are only ~1.8 m tall; at 0.1 m a head would be 3–4 voxels wide, too few for eyes, beard and smile. On screen, a character voxel near the camera is about the size of a scenery voxel a few metres further away. |
 
 - Only whole voxels on the grid: no scaled, rotated or stretched cubes inside a model. Detail comes from more voxels, never from odd-sized boxes.
@@ -63,6 +64,7 @@ the whole game reads as one set.
 - **One shared material** for everything: `MeshStandardMaterial`, vertex colours, roughness 0.86, metalness 0. No textures, no emissive, no transparency.
 - **Ambient occlusion is baked** into the vertex colours: every face corner is darkened by how many neighbouring voxels touch it, in 4 levels (100% / 84% / 68% / 50%). Creases, corners and undersides go soft and dark for free. Quads are split along the diagonal that hides the seam.
 - **Per-voxel colour variation**: every voxel's brightness is varied by up to **±3.5%** (`jitter: 0.035`) with a fixed hash of its position, so flat areas never look like plastic and the pattern is the same every run.
+- **Greedy merging (big flat models)**: `build({ greedy: true, jitterBlock: 8 })` merges runs of faces with the same colour into one rectangle, along any axis where their corner shading doesn't change, so the shading is exactly the same. The jitter then varies per plaster patch (`jitterBlock` voxels) instead of per voxel. Used for buildings (29k → 14k triangles); every other model builds exactly as before.
 - Sun, shadows, fog and grading come from the scene lighting (`src/core/lighting.js`). Models do not bake in sunlight or highlights, only AO.
 
 ### 3. Colour and pattern
@@ -90,7 +92,8 @@ the whole game reads as one set.
 
 ### 5. Detail levels and budget
 - Far versions are made automatically with `downsample(2)` or `downsample(3)` (each block takes its most common colour) and switch in with `THREE.LOD`: palms at 24 m, the tower at 30 m.
-- Triangle budget (near version): big hero props ≤ ~15k (tower 14.6k, palm ~10k), vehicles ≤ ~8k, characters ≤ ~6k, small props ≤ ~2k. Far versions about a third.
+- Triangle budget (near version): big hero props ≤ ~15k (tower 14.6k, kiosk 14.8k, Bauhaus ~14k, palm ~10k), the ficus ~24k (only the 3–4 nearest trees use it), vehicles ≤ ~8k, characters ≤ ~6k, small props ≤ ~2k. Far versions about a third; long streets get a very-far silhouette level too (ficus, Bauhaus). Phones switch levels 30% sooner.
+- Unique models that are slow to build (each Bauhaus building has its own size) are built in the background after load, a few milliseconds at a time.
 - Shared geometry for repeats (5 palm variants for the whole street), ready for instancing.
 
 ### 6. Faces (runner and every NPC)

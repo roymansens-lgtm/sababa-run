@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { M, box, put, canvasTex, rnd, scaleUV } from '../core/helpers.js';
 import { VOX_KEEP } from '../core/voxelize.js';
+import { voxelFicus } from './models/ficus.js';
+import { voxelBauhaus } from './models/bauhaus.js';
 import { recycle } from './chunks.js';
 import { person } from './people.js';
 
@@ -13,7 +15,7 @@ function ficus(){
   for(let k=0;k<6;k++){ const c = put(g, new THREE.Mesh(leafGeo, ficusLeaf[k%3]), (rnd()-0.5)*2.8, 4.4 + rnd()*1.4, (rnd()-0.5)*2.8); c.scale.setScalar(1.2 + rnd()*0.8); }
   return g;
 }
-const FIC_GAP = 10, FICS = 14;
+const FIC_GAP = 18, FICS = 14;           // 18 m apart per side (was 10), rows staggered: sky and skyline open up between the canopies
 const bauhausTex = canvasTex(128, 128, g => {
   g.fillStyle = '#ffffff'; g.fillRect(0,0,128,128);
   g.fillStyle = '#7f95a3'; g.fillRect(0, 40, 128, 24);           // ribbon window
@@ -122,13 +124,17 @@ function bench(){
 
 /* places Rothschild scenery (order matters: seeded RNG) */
 function buildRothschild(){
-  for(let i=0;i<FICS;i++){ const f = ficus(); f.position.set(-3.95, 0, 8 - i*FIC_GAP); recycle(f, FICS*FIC_GAP, 14, {d:[1]}); }
-  for(let i=0;i<FICS;i++){ const f = ficus(); f.position.set(3.65, 0, 3 - i*FIC_GAP); recycle(f, FICS*FIC_GAP, 14, {d:[1]}); }
+  // voxel ficus rows (same 27 draws per tree as before); the right row sits half a gap behind the left one
+  for(let i=0;i<FICS;i++){ const f = voxelFicus(rnd); f.position.set(-3.95, 0, 8 - i*FIC_GAP); recycle(f, FICS*FIC_GAP, 14, {d:[1]}); }
+  for(let i=0;i<FICS;i++){ const f = voxelFicus(rnd); f.position.set(3.65, 0, 8 - FIC_GAP/2 - i*FIC_GAP); recycle(f, FICS*FIC_GAP, 14, {d:[1]}); }
+  // voxel Bauhaus buildings: same draws (size, then the look the old material draw picked); a neighbour never repeats
+  // the look before it, and every other building is mirrored front to back (rounded corner at the near or far end)
   for(const side of [1, -1]){
-    let z = 12;
+    let z = 12, prev = -1, n = 0;
     while(z > 12 - 190){
       const w = 7 + rnd()*5, d = 8 + rnd()*5, h = 9 + rnd()*6;
-      const b = bauhaus(w, d, h, side);
+      let look = (rnd()*4)|0; if(look === prev) look = (look + 1) % 4; prev = look;
+      const b = voxelBauhaus(w, d, h, side, look, (n++ & 1) === 1);
       b.position.set(side > 0 ? 14.4 + w/2 + rnd()*2 : -(14.8 + w/2 + rnd()*2), 0, z - d/2);
       recycle(b, 190, 20, {d:[1]});
       z -= d + 1 + rnd()*2.5;
