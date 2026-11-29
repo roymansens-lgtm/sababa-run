@@ -607,8 +607,9 @@
 
 /* ---- shop: 3D item icons, tabs that always fit ---- */
 img.vox-icon{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(29,34,48,.28))}
-.art-tile .disc{width:88px!important;height:88px!important}
+.art-tile .disc{width:92px!important;height:92px!important}
 .bub span img.vox-icon{filter:none}
+img.vox-icon.lit{filter:none}
 /* five tabs share the row, each as wide as its label (TOPS 4, BOTTOMS 7, HAIR 4, SHOES 5, POWERS 6 letters),
    and the pixel font scales with the screen (12px max, about 8.5px on a 320px phone), so no label clips */
 .shop .tabs{grid-template-columns:minmax(0,5.4fr) minmax(0,8.4fr) minmax(0,5.4fr) minmax(0,6.4fr) minmax(0,7.4fr)!important}

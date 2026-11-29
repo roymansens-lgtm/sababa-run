@@ -8,29 +8,44 @@ import { buildVoxelRunner, applyPose, RUNNER_BASE } from '../player/runner.js';
 import { SHOP } from '../shop/catalog.js';
 import { makePowerup, makeGem, makeCoin } from '../pickups/pickups.js';
 
-const SIZE = 192;                                  // pixels (shown at 72-96 css px, sharp on 2x screens)
+const SIZE = 384;                                  // pixels: about 4 per css px at 88 px, so voxels stay crisp on 2x/3x screens
 const stage = new THREE.Scene();
-stage.add(new THREE.HemisphereLight(0xeaf4ff, 0xd9c3a0, 2.1));
-const key = new THREE.DirectionalLight(0xfff0dc, 2.4); key.position.set(-2, 3, 4); stage.add(key);
-const rim = new THREE.DirectionalLight(0xcfe6ff, 0.9); rim.position.set(3, 2, -3); stage.add(rim);
+stage.add(new THREE.HemisphereLight(0xeaf2ff, 0xcdb894, 1.35));                                // soft fill
+const key = new THREE.DirectionalLight(0xfff0dc, 2.9); key.position.set(-3, 4, 4); stage.add(key);       // warm key, front-left above
+const rim = new THREE.DirectionalLight(0xd8ecff, 2.2); rim.position.set(3.5, 2.5, -4); stage.add(rim);   // cool rim from behind-right
+/* soft contact shadow: a radial gradient on a flat card under the object */
+const shadowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(29,34,48,.42)'); gr.addColorStop(0.55, 'rgba(29,34,48,.2)'); gr.addColorStop(1, 'rgba(29,34,48,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+contact.rotation.x = -Math.PI / 2; contact.renderOrder = -1;
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
 let rt = null, pixels = null, canvas = null;
 
 /* which runner parts each category shows, the pose, and the view angle */
 const VIEW = {
-  top:    { parts: ['torso', 'upper'], pose: { shRz: -0.3, shLz: 0.3 }, yaw: 0.4, pitch: 0.12 },
-  bottom: { parts: ['pelvis', 'thigh'], legs: ['shin'], pose: { hipR: -0.1, hipL: 0.08 }, yaw: 0.4, pitch: 0.12 },
-  hair:   { parts: ['head'], pose: {}, yaw: 0.55, pitch: 0.18 },
-  shoes:  { parts: ['foot'], pose: { hipR: -0.2, hipL: 0.2, ankR: 0.1, ankL: -0.1 }, yaw: 1.05, pitch: 0.42 },
+  top:    { parts: ['torso', 'upper'], pose: { shRz: -0.3, shLz: 0.3 }, yaw: 0.62, pitch: 0.32 },
+  bottom: { parts: ['pelvis', 'thigh'], legs: ['shin'], pose: { hipR: -0.12, hipL: 0.1 }, yaw: 0.62, pitch: 0.3, pad: 1.24 },
+  hair:   { parts: ['head'], pose: {}, yaw: 0.62, pitch: 0.26 },
+  shoes:  { parts: ['foot'], side: 'L', pose: {}, yaw: -1.05, pitch: 0.42 },          // one shoe, outer side, toe to the right
 };
 let rig = null;
 const BASE = { top: SHOP.top[0], bottom: SHOP.bottom[0], hair: SHOP.hair[0], shoes: SHOP.shoes[0] };
 
-function snap(obj, yaw, pitch, pad = 1.12){
+function snap(obj, yaw, pitch, pad = 1.12, shadow = false){
   stage.add(obj);
   obj.rotation.set(0, yaw, 0); obj.updateMatrixWorld(true);
   const box = new THREE.Box3();
   obj.traverse(o => { if (o.isMesh && o.visible){ o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+  if (shadow){                                     // contact shadow just under the object, a little wider than it
+    const sz0 = box.getSize(new THREE.Vector3()), c0 = box.getCenter(new THREE.Vector3()), w = Math.max(sz0.x, sz0.z) * 1.25;
+    contact.scale.set(w, w * 0.8, 1); contact.position.set(c0.x, box.min.y - 0.004, c0.z); stage.add(contact);
+    box.expandByPoint(new THREE.Vector3(c0.x, box.min.y, c0.z + w * 0.4));
+  }
   const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
   cam.position.set(c.x, c.y + Math.sin(pitch) * 10, c.z + Math.cos(pitch) * 10); cam.lookAt(c);
   const r = Math.max(sz.x, sz.y, sz.z) * 0.5 * pad;
@@ -45,6 +60,7 @@ function snap(obj, yaw, pitch, pad = 1.12){
   const prevShadow = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
   renderer.render(stage, cam);
+  stage.remove(contact);
   renderer.readRenderTargetPixels(rt, 0, 0, SIZE, SIZE, pixels);
   renderer.setRenderTarget(prevTarget); renderer.setClearColor(prevColor, prevAlpha); renderer.shadowMap.autoUpdate = prevShadow;
   stage.remove(obj);
@@ -60,8 +76,8 @@ function clothing(cat, it){
   rig.applyStyle({ ...BASE, [cat]: it });
   applyPose(rig, { ...RUNNER_BASE, ...v.pose }, 1);
   const tights = cat === 'bottom' && (it.kind === 'leggings' || it.kind === 'capri');   // leggings show the whole leg
-  for (const p of rig.parts) p.mesh.visible = v.parts.includes(p.name) || (tights && v.legs.includes(p.name));
-  return snap(rig.outer, v.yaw, v.pitch, 1.14);
+  for (const p of rig.parts) p.mesh.visible = (v.parts.includes(p.name) && (!v.side || p.side === v.side)) || (tights && v.legs.includes(p.name));
+  return snap(rig.outer, v.yaw, v.pitch, v.pad ?? 1.1, true);
 }
 function power(it){
   let obj;
@@ -75,6 +91,6 @@ const CACHE = new Map();
 function itemIcon(cat, it){
   const k = cat + ':' + it.id;
   if (!CACHE.has(k)) CACHE.set(k, cat === 'powers' ? power(it) : clothing(cat, it));
-  return `<img class="vox-icon" alt="" src="${CACHE.get(k)}">`;
+  return `<img class="vox-icon${cat === 'powers' ? '' : ' lit'}" alt="" src="${CACHE.get(k)}">`;   // clothing has its own contact shadow
 }
 export { itemIcon };

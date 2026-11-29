@@ -47,6 +47,9 @@ const h3 = (x, y, z) => { const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.7
 const pick = (list, x, y, z) => list[Math.floor(h3(x, y, z) * list.length) % list.length];
 const mul = (hex, f) => { const c = new THREE.Color(hex).multiplyScalar(f); return (Math.min(255, c.r * 255 | 0) << 16) | (Math.min(255, c.g * 255 | 0) << 8) | Math.min(255, c.b * 255 | 0); };
 const tones = hex => [hex, mul(hex, 0.94), mul(hex, 1.04)];
+/* tint: scale the sRGB value directly (mul works in linear space, so 0.98 there is a much bigger step); used for fine
+   garment detail that should only just show: knit rows, stitching, pocket edges */
+const tint = (hex, f) => [16, 8, 0].reduce((a, sh) => a | (Math.min(255, Math.round(((hex >> sh) & 255) * f)) << sh), 0);
 const blend = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 const bottomColor = B => B.kind === 'jeans' ? DENIM[0] : B.color ?? (B.tex === 'black' ? 0x26262c : 0xff2e93);
 const bandColor = B => B.band ?? (B.kind === 'leggings' && !B.color ? (B.tex === 'black' ? 0x111114 : 0xc41f72) : mul(bottomColor(B), 0.8));
@@ -215,9 +218,14 @@ const PARTS = {
       if (T.bib && z === 2 && y >= 3 && y <= 5 && x >= -2 && x <= 1) return y === 5 && (x === -2 || x === 1) ? 0xb8bcc2 : y === 4 && (x === -1 || x === 0) ? 0x1d2230 : 0xfbf5ea;   // race bib: pins, number
       if (z === 2 && y === 8 && (x === -1 || x === 0)) return K.s;                              // neckline
       if (T.kind === 'tank' && z === 2 && y === 7 && (x === -1 || x === 0)) return K.s;
-      if (y === (T.kind === 'crop' ? 3 : 0) || (y === 8 && (z === -2 || x === -2 || x === 1))) return sh;   // hem, collar
-      return (x === -4 || x === 3) && z === 0 ? side : T.color;                               // side seams
+      const hem = T.kind === 'crop' ? 3 : 0;
+      if (y === hem || (y === 8 && (z === -2 || x === -2 || x === 1))) return sh;          // hem, collar
+      if (y === hem + 1 && z === 2 && (x & 1)) return tint(T.color, 0.9);                    // hem stitching
+      if ((x === -4 || x === 3) && z === 0) return side;                                      // side seams
+      return y & 1 ? tint(T.color, 0.965) : T.color;                                         // knit: faint horizontal rows
     });
+    if (T.kind === 'tee' || T.kind === 'crop' || T.kind === 'polo')                           // ribbed crew collar round the neck
+      for (let x = -2; x <= 1; x++) for (let z = -2; z <= 1; z++) if (!(x >= -1 && x <= 0 && z >= -1 && z <= 0)) m.set(x, 9, z, (x + z) & 1 ? tint(T.color, 0.86) : tint(T.color, 0.92));
     if (T.kind === 'polo'){ m.set(-2, 8, 3, sh); m.set(1, 8, 3, sh); m.set(-1, 7, 2, sh); m.set(-1, 6, 2, mul(T.color, 0.72)); }   // collar points, placket, button
     m.box(-1, 9, -1, 0, 10, 0, K.s);                                                      // neck
     return finish(m, -0.5, 0);
@@ -243,7 +251,7 @@ const PARTS = {
     const T = st.top, m = new VoxelModel(S), tat = side === 'R' && FX.tattoo, out = side === 'R' ? -1 : 1;
     const sleeve = T.kind === 'tee' || T.kind === 'polo', sh = mul(T.color, 0.9);
     for (let y = -6; y <= 0; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++){
-      if (sleeve && y >= -3) m.set(x, y, z, y === -3 ? sh : T.color);
+      if (sleeve && y >= -3) m.set(x, y, z, y === -3 ? sh : y === -2 && (x + z) & 1 ? tint(T.color, 0.9) : T.color);   // hem and its stitching
       else m.set(x, y, z, tat && inked(x, z, y + 12) ? INK : K.s);
     }
     if (sleeve) for (let y = -3; y <= 0; y++) for (let z = -1; z <= 1; z++) m.set(2 * out, y, z, y === -3 ? sh : T.color);   // fuller sleeve, shoulder line
@@ -281,6 +289,11 @@ const PARTS = {
       }
       for (let y = lo; y <= 0; y++) for (let z = -1; z <= 1; z++) m.set(out * 2, y, z, y === lo ? cuff : z === 0 ? seam : base);   // outer seam
       if (B.kind === 'jeans') for (let x = -1; x <= 1; x++) for (const z of [-1, 1]) if (h3(x, -7, z) < 0.35) m.set(x, -7, z * 1, DENIM_CUFF);   // frayed hem
+      const open = tint(base, 0.72), stitch = B.kind === 'jeans' ? DENIM_CUFF : tint(base, 0.86);
+      m.set(0, 0, 1, open); m.set(out, -1, 1, open);                                       // front pocket: a slanted opening
+      for (let x = -1; x <= 1; x++) m.set(x, -1, -2, stitch);                              // back pocket: top edge
+      m.set(-1, -2, -2, stitch); m.set(1, -2, -2, stitch);                                 // and its sides
+      if (B.kind === 'jeans') m.set(out, 0, 1, GOLD);                                      // rivet
     }
     return finish(m, 0, 0);
   },
@@ -313,11 +326,14 @@ const PARTS = {
       }
       m.set(-1, -2, 4, Sh.sole); m.set(0, -2, 4, Sh.sole); m.set(1, -2, 4, Sh.sole);
     } else {
+      const lace = Sh.sole, tongue = tint(Sh.up, 1.06), collar = tint(Sh.up, 0.82);
       for (let x = -1; x <= 1; x++) for (let z = -1; z <= 4; z++){
         m.set(x, -2, z, Sh.sole);
-        if (z <= 3) m.set(x, -1, z, z === 3 ? mul(Sh.up, 0.9) : Sh.up);
-        if (z <= 2) m.set(x, 0, z, x === 0 && z >= 1 ? Sh.sole : Sh.up);               // laces
+        if (z <= 3) m.set(x, -1, z, z === 3 ? Sh.sole : x !== 0 && (z === 1 || z === 2) ? (z === 1 ? Sh.sole : Sh.up) : Sh.up);   // rubber toe cap, side stripe
+        if (z <= 2) m.set(x, 0, z, z === -1 ? collar : z === 1 ? lace : z === 2 ? (x === 0 ? lace : Sh.up) : x === 0 ? tongue : Sh.up);   // padded collar, criss-cross laces
       }
+      m.set(0, 1, 0, tongue);                                                            // tongue
+      m.set(0, -1, -2, Sh.sole); m.set(0, 0, -2, Sh.sole);                               // heel tab
     }
     return finish(m, 0, 0);
   },
