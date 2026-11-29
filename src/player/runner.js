@@ -82,9 +82,10 @@ const PARTS = {
     F(-1, -1, SKIN_D, 4); F(0, -1, SKIN_D, 4); F(-1, 0, SKIN_L, 4); F(0, 0, SKIN_L, 4);
     // short beard: sideburns, cheeks below the nose, moustache, chin; open smile with teeth
     const bd = (x, y, z) => m.set(x, y, z, pick(BEARD, x, y, z));
-    for (let z = -1; z <= 3; z++) for (let y = -4; y <= 0; y++) for (const x of [-4, 3]) if (y <= -2 || z <= 0 || z === 3) bd(x, y, z);   // jaw line + sideburns, cheek left bare
+    for (let z = -1; z <= 3; z++) for (let y = -4; y <= -3; y++) for (const x of [-4, 3]) bd(x, y, z);   // jaw line, from the bottom of the nose down
+    for (let y = -2; y <= 0; y++) for (const x of [-4, 3]) bd(x, y, 2);                          // thin sideburns join hair and beard
     for (let x = -4; x <= 3; x++) for (let z = -1; z <= 3; z++) bd(x, -4, z);
-    for (const x of [-4, -3, 2, 3]) for (const y of [-2, -3]) bd(x, y, 3);           // beard frames the smile
+    for (const x of [-4, -3, 2, 3]) bd(x, -3, 3);                                    // beard frames the smile; cheeks (rows -1, -2) stay bare
     for (let x = -3; x <= 2; x++) for (let z = 0; z <= 3; z++) bd(x, -5, z);        // short chin beard under the jaw
     for (let x = -2; x <= 1; x++){ F(x, -2, MOUTH_LINE); F(x, -3, TEETH); F(x, -4, MOUTH_LINE); }   // smile: teeth between two mouth lines
     // hair
