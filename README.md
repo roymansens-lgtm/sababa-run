@@ -36,8 +36,8 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/game/` | Shared state `G`, game flow (start, die, pause, menu), input, and the main loop. |
 | `src/styles/main.css` | All UI styles (moved over unchanged from the original file). |
 | `src/core/voxel.js` | Voxel model builder: merged mesh per model, baked corner shading, coarser far versions (LOD). |
-| `src/world/models/` | New voxel models (palm, lifeguard tower). |
-| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`, `runner&view=front|side|back|face|run|wide`, `outfits`; add `&turn=1` to spin). |
+| `src/world/models/` | Voxel models: palm, lifeguard tower, city bike, and `npc.js` (looks for joggers and cyclists, built with the runner's builder and rig). |
+| `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`, `runner&view=front|side|back|face|run|wide`, `outfits`, `npc&view=joggers|faces|cyclists`; add `&turn=1` to spin). |
 | `docs/MODELS.md` | Which models are built in code and which to make in MagicaVoxel, with format and scale. |
 | `reference/original/` | The original single-file version, kept for side-by-side comparison. |
 | `tools/split-original.py` | The script that split the original file into these modules. |
@@ -51,7 +51,7 @@ the whole game reads as one set.
 | | Voxel edge | Voxels per metre | Why |
 | --- | --- | --- | --- |
 | Scenery, props, vehicles | **0.1 m** | 10 | palm, lifeguard tower |
-| Characters (runner, people) | **0.05 m** | 20 | exactly half the scenery grid: a 2×2×2 block of character voxels = 1 scenery voxel. Characters are always close to the camera and are only ~1.8 m tall; at 0.1 m a head would be 3–4 voxels wide, too few for eyes, beard and smile. On screen, a character voxel near the camera is about the size of a scenery voxel a few metres further away. |
+| Characters (runner, people) and what they ride or hold (bikes, scooters, paddles) | **0.05 m** | 20 | exactly half the scenery grid: a 2×2×2 block of character voxels = 1 scenery voxel. Characters are always close to the camera and are only ~1.8 m tall; at 0.1 m a head would be 3–4 voxels wide, too few for eyes, beard and smile. On screen, a character voxel near the camera is about the size of a scenery voxel a few metres further away. |
 
 - Only whole voxels on the grid: no scaled, rotated or stretched cubes inside a model. Detail comes from more voxels, never from odd-sized boxes.
 - Smooth curves (fronds, the ramp, the lifebuoy) are drawn as voxel lines that follow the curve.

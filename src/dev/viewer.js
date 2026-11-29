@@ -9,6 +9,7 @@ import { voxelLifeguard } from '../world/models/lifeguard.js';
 import { buildVoxelRunner, runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
 import { buildVoxelRunner as buildOldRunner } from './runner_old.js';
 import { styleOf, equip, SHOP } from '../shop/catalog.js';
+import { makeJogger, makeCyclist } from '../obstacles/factories.js';
 
 const q = new URLSearchParams(location.search), which = q.get('model') || 'palm', turn = q.get('turn') === '1';
 const C = new THREE.Vector3(0, 0, -14);                       // inside the sun's shadow box
@@ -22,6 +23,23 @@ const SETUPS = {
   crown:     { make: [() => fanPalm(9.5), () => voxelPalm(9.5, r)], gap: 3.2, cam: [0, 9.6, 7.5], look: [0, 9.2, 0] },
   lifeguard: { make: [() => lifeguard(), () => voxelLifeguard()], gap: 4.4, cam: [1.2, 3.6, 10.5], look: [1.2, 2.6, 0] },
 };
+/* NPCs: ?model=npc&view=joggers|faces|cyclists|run (the real game obstacles, next to the runner) */
+if (which === 'npc'){
+  const view = q.get('view') || 'joggers', t = Number(q.get('t') || 0.4);
+  const runner = buildVoxelRunner(); runner.applyStyle(styleOf(equip));
+  const place = (o, x, z, ry) => { o.position.set(C.x + x, C.y, C.z + z); o.rotation.y = ry; scene.add(o); castShadows(o); };
+  const items = [];
+  if (view === 'cyclists'){
+    applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -2.3, 0.6, 0.5);
+    for (let i = 0; i < 3; i++){ const c = makeCyclist(); c.anim(t + i * 0.25); place(c.mesh, -0.9 + i * 1.5, -i * 0.3, 0.75); items.push(c); }
+  } else {
+    applyPose(runner, view === 'faces' ? { ...RUNNER_BASE } : runnerPose('run', 1.1, 0), 1); place(runner.outer, -2.6, 0.3, 0.2);
+    for (let i = 0; i < 6; i++){ const j = makeJogger(); j.anim(t * 7 + i * 1.3); if (view === 'faces') applyPose(j.mesh.userData.person, { ...RUNNER_BASE }, 1); place(j.mesh, -1.5 + i * 0.95, -0.2 * (i % 2), 0.15); items.push(j); }
+  }
+  const CAM = { joggers: [[0, 1.6, 6.2], [0, 1.0, 0]], faces: [[-0.6, 1.85, 3.0], [-0.6, 1.6, 0]], cyclists: [[0.3, 1.9, 6.0], [0.3, 1.0, 0]],
+                run: [[0, 1.6, 6.2], [0, 1.0, 0]] }[view];
+  SETUPS.npc = { make: [], gap: 0, cam: CAM[0], look: CAM[1] };
+}
 /* outfits: ?model=outfits, five shop looks on the new runner */
 if (which === 'outfits'){
   const by = (cat, id) => SHOP[cat].find(i => i.id === id);

@@ -4,6 +4,22 @@ import { person, paddle, skinTones, shirtColors } from '../world/people.js';
 import { ficusBark, ficusLeaf, leafGeo, rothKiosk } from '../world/rothschild.js';
 import { rug } from '../world/jaffa.js';
 import { makeMotorbike } from '../world/traffic.js';
+import { buildPerson, joggerLook, cyclistLook } from '../world/models/npc.js';
+import { voxelBike, PEDAL } from '../world/models/bike.js';
+import { runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
+
+/* rider on the city bike: seat position and the riding pose (leaning in, hands on the grips) */
+const RIDER = { y: 0.12, z: -0.25 };
+const RIDE_POSE = { spineX: 0.4, headX: -0.3, shRx: -1.0, shLx: -1.0, shRz: -0.08, shLz: 0.08, elR: -0.25, elL: -0.25 };
+/* two-bone leg IK in the side plane: target (dz forward, dy up) relative to the hip joint -> joint angles
+   in the runner rig's convention (hip/knee/ankle rotations about x) */
+function legIK(dz, dy){
+  const L1 = 0.44, L2 = 0.42, d = Math.min(Math.hypot(dz, dy), L1 + L2 - 0.005);
+  const al = Math.atan2(dz, -dy), be = Math.acos(Math.min(1, (L1*L1 + d*d - L2*L2) / (2*L1*d)));
+  const p1 = al + be, kz = L1*Math.sin(p1), ky = -L1*Math.cos(p1);
+  const p2 = Math.atan2(dz - kz, -(dy - ky));
+  return { hip: -p1, knee: p1 - p2, ankle: p2 };
+}
 
 /* ================= obstacles ================= */
 // kinds: 'low' = jump it (h = clearance), 'high' = slide under, 'block' = change lane
@@ -87,22 +103,24 @@ function makeBranch(){
   for(let k=0;k<3;k++) put(g, new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 4), ficusBark), -0.6 + k*0.5, 1.25, 0);
   return {mesh:g, kind:'high', len:0.5};
 }
-// a cyclist on a city bike, riding toward you
+// a cyclist on a city bike, riding toward you (voxel bike + voxel rider, pedalling)
 function makeCyclist(){
-  const g = new THREE.Group(), frameM = M([0x2aa6c4, 0xe35d9b, 0xf6c445, 0x2a2b30, 0x5cae5a][(rnd()*5)|0], 0.5), dark = M(0x232326, 0.7);
-  for(const z of [-0.55, 0.55]){ const w = put(g, new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 8, 22), dark), 0, 0.37, z); w.rotation.y = Math.PI/2; }
-  put(g, box(0.06, 0.06, 1.0, frameM), 0, 0.7, 0).rotation.x = 0.12;
-  put(g, box(0.06, 0.55, 0.06, frameM), 0, 0.62, -0.25).rotation.x = -0.25;
-  put(g, box(0.06, 0.5, 0.06, frameM), 0, 0.75, 0.5);
-  put(g, box(0.55, 0.05, 0.05, dark), 0, 1.02, 0.48);
-  if(rnd() < 0.5) put(g, box(0.36, 0.22, 0.28, M(0xa07850, 0.9)), 0, 0.98, 0.68);       // front basket
-  const skinM = M(skinTones[(rnd()*5)|0], 0.65);
-  put(g, box(0.36, 0.52, 0.24, M(shirtColors[(rnd()*6)|0], 0.8)), 0, 1.32, -0.12).rotation.x = 0.3;
-  put(g, new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 9), skinM), 0, 1.72, 0.0);
-  for(const sx of [-1, 1]){ const a = put(g, box(0.09, 0.09, 0.5, skinM), sx*0.2, 1.36, 0.22); a.rotation.x = 0.45; }
-  const legs = [];
-  for(const sx of [-1, 1]){ const l = grp(g, sx*0.12, 1.02, -0.22); put(l, box(0.13, 0.6, 0.13, M(0x2a2a30, 0.8)), 0, -0.3, 0); legs.push(l); }
-  return {mesh:g, kind:'block', len:1.6, extra:5, anim:(t) => { legs[0].rotation.x = Math.sin(t*9)*0.6; legs[1].rotation.x = -Math.sin(t*9)*0.6; }};
+  const frame = [0x2aa6c4, 0xe35d9b, 0xf6c445, 0x2a2b30, 0x5cae5a][(rnd()*5)|0];   // same draws, same order as before
+  const basket = rnd() < 0.5, a = rnd(), b = rnd();
+  const g = new THREE.Group();
+  g.add(voxelBike(frame, basket));
+  const p = buildPerson(cyclistLook(a, b, shirtColors));
+  p.outer.position.set(0, RIDER.y, RIDER.z); g.add(p.outer);
+  const pose = { ...RUNNER_BASE, ...RIDE_POSE };
+  const pedal = t => {
+    for (const [side, ph] of [['L', 0], ['R', Math.PI]]){
+      const q = t * 9 + ph, L = legIK(PEDAL.z - Math.cos(q) * PEDAL.r - RIDER.z, PEDAL.y + 0.07 + Math.sin(q) * PEDAL.r - (RIDER.y + 0.94));
+      pose['hip' + side] = L.hip; pose['knee' + side] = L.knee; pose['ank' + side] = L.ankle;
+    }
+    applyPose(p, pose, 1);
+  };
+  pedal(0);
+  return {mesh:g, kind:'block', len:1.6, extra:5, anim: pedal};
 }
 // pétanque players with their steel balls
 function makePetanque(){
@@ -127,26 +145,12 @@ function makeWorksite(){
   return {mesh:g, kind:'high', len:0.5};
 }
 function makeJogger(){
-  const g = new THREE.Group();
-  const skinM = M([0xb87a52, 0xd9a07a, 0x8f5a3c, 0xe8c1a0][(rnd()*4)|0], 0.65), shirt = M(shirtColors[(rnd()*6)|0], 0.8), shortsM = M(0x2a1d33, 0.8);
-  const hips = grp(g, 0, 0.98, 0);
-  put(hips, box(0.34, 0.2, 0.22, shortsM), 0, 0, 0);
-  const spine = grp(hips, 0, 0.08, 0); spine.rotation.x = 0.15;
-  put(spine, box(0.36, 0.48, 0.22, shirt), 0, 0.26, 0);
-  put(spine, new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skinM), 0, 0.64, 0);
-  put(spine, box(0.24, 0.06, 0.24, M(shirtColors[(rnd()*6)|0], 0.7)), 0, 0.73, 0);     // cap / headband
-  const limbs = [];
-  for(const sx of [-1, 1]){
-    const sh = grp(spine, sx*0.23, 0.46, 0); put(sh, box(0.1, 0.5, 0.1, skinM), 0, -0.24, 0);
-    const hp = grp(hips, sx*0.09, -0.06, 0); put(hp, box(0.13, 0.86, 0.13, skinM), 0, -0.43, 0);
-    put(hp, box(0.15, 0.1, 0.24, M(0xfbf5ea, 0.6)), 0, -0.88, 0.04);
-    limbs.push({sh, hp, sx});
-  }
-  return {mesh:g, kind:'block', len:0.6, extra:2.5, anim:(t) => {
-    const s = Math.sin(t*11);
-    limbs.forEach(l => { l.sh.rotation.x = s*0.9*l.sx; l.hp.rotation.x = -s*0.7*l.sx; });
-    hips.position.y = 0.98 + Math.abs(Math.cos(t*11))*0.05;
-  }};
+  const a = rnd(), b = rnd(), c = rnd();                       // same three draws as the old jogger (skin, shirt, cap)
+  const g = new THREE.Group(), p = buildPerson(joggerLook(a, b, c, shirtColors));
+  g.add(p.outer); g.userData.person = p;
+  const run = t => applyPose(p, runnerPose('run', t * 11, 0), 1);
+  run(a * 6);
+  return {mesh:g, kind:'block', len:0.6, extra:2.5, anim: run};
 }
 // Jaffa: stacked crates of fruit and antiques (jump)
 function makeCrates(){
