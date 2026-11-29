@@ -42,6 +42,60 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `reference/original/` | The original single-file version, kept for side-by-side comparison. |
 | `tools/split-original.py` | The script that split the original file into these modules. |
 
+## Style guide (every model follows this)
+
+The palm and the lifeguard tower are the reference. Every new or rebuilt model uses the same rules, so
+the whole game reads as one set.
+
+### 1. Grid
+| | Voxel edge | Voxels per metre | Why |
+| --- | --- | --- | --- |
+| Scenery, props, vehicles | **0.1 m** | 10 | palm, lifeguard tower |
+| Characters (runner, people) | **0.05 m** | 20 | exactly half the scenery grid: a 2×2×2 block of character voxels = 1 scenery voxel. Characters are always close to the camera and are only ~1.8 m tall; at 0.1 m a head would be 3–4 voxels wide, too few for eyes, beard and smile. On screen, a character voxel near the camera is about the size of a scenery voxel a few metres further away. |
+
+- Only whole voxels on the grid: no scaled, rotated or stretched cubes inside a model. Detail comes from more voxels, never from odd-sized boxes.
+- Smooth curves (fronds, the ramp, the lifebuoy) are drawn as voxel lines that follow the curve.
+- A model may be leaned or rotated **as a whole** (the palm trunk is sheared as one piece, so a lean is a clean line).
+- Minimum feature: 1 voxel. Thin parts (stalks, rails, flag pole, fingers of a frond) are 1 voxel thick.
+
+### 2. One mesh, baked shading
+- Built with `src/core/voxel.js` (`VoxelModel`): faces between two voxels are removed and the rest is merged into **one mesh per model** (for animated characters, one mesh per body part), so each one is a single draw call.
+- **One shared material** for everything: `MeshStandardMaterial`, vertex colours, roughness 0.86, metalness 0. No textures, no emissive, no transparency.
+- **Ambient occlusion is baked** into the vertex colours: every face corner is darkened by how many neighbouring voxels touch it, in 4 levels (100% / 84% / 68% / 50%). Creases, corners and undersides go soft and dark for free. Quads are split along the diagonal that hides the seam.
+- **Per-voxel colour variation**: every voxel's brightness is varied by up to **±3.5%** (`jitter: 0.035`) with a fixed hash of its position, so flat areas never look like plastic and the pattern is the same every run.
+- Sun, shadows, fog and grading come from the scene lighting (`src/core/lighting.js`). Models do not bake in sunlight or highlights, only AO.
+
+### 3. Colour and pattern
+- Each material is a small **tonal set of 2–4 close colours** (wood, leaf, trunk, denim...), not one flat colour. Patterns come from the structure: trunk rings every 3 voxels, deck planks every 2, leaf rows, flag ripple.
+- No random noise beyond the ±3.5% jitter. Variation is deliberate (bands, alternating tones, tips lighter, older parts more olive or worn).
+- Bright, warm, clean summer palette. Shadows come from AO and lighting, so base colours stay light; avoid pure black (darkest is about `0x1d2230`).
+
+| Group | Colours |
+| --- | --- |
+| Palm trunk | `8a7058` `7c634d` `95795e`, foot `6b543f` |
+| Dry fronds | `8f6b40` `7a5a36` `a47d4c` `6b4e2e` |
+| Leaves | `3f7d3c` `4a8a44` `3a7338` `52924a`, old `6f8a3e` `7f9444`, tips `6ea24e` `7cad55`, stalk `7d8f45` |
+| Wood | `8a6a4c` `6f5238`, planks `b8875a` `a9794f` |
+| White paint | `fbf5ea`, shade `e9e1d2` |
+| Accents | lifeguard red `e2553b`, roof orange `f3a33a` `e58e28` `d9792a`, glass `22313f` `5a7a92`, metal `9aa3ab`, dark `2a2a30` |
+| Skin (runner) | `d9965f`, shade `b7764a`, lip/mouth `6b1e1e` |
+| Hair / beard | `2b1c14` `3a271c` `24170f` |
+| Denim | `7fa6d6` `6d93c4` `8db3e0`, frayed cuff `a9c6ea` |
+| Tattoo ink | `1d2230` |
+
+### 4. Shape and silhouette
+- Readable from the game camera first: strong silhouette, gaps where light should come through (palm crown), no mushy blobs.
+- Proportions are real-world (lane 2.2 m, runner about 1.9 m to the top of the head), with slightly larger heads and hands on characters for readability.
+- Origin at the **bottom centre** (where it stands), +Y up, front facing **+Z**.
+
+### 5. Detail levels and budget
+- Far versions are made automatically with `downsample(2)` or `downsample(3)` (each block takes its most common colour) and switch in with `THREE.LOD`: palms at 24 m, the tower at 30 m.
+- Triangle budget (near version): big hero props ≤ ~15k (tower 14.6k, palm ~10k), vehicles ≤ ~8k, characters ≤ ~6k, small props ≤ ~2k. Far versions about a third.
+- Shared geometry for repeats (5 palm variants for the whole street), ready for instancing.
+
+### 6. How to check a model
+`npm run dev`, then `/viewer.html?model=<name>`: original vs new under the game's lighting. A model is done when it sits next to the palm and the tower without looking flatter, smoother or noisier than they do.
+
 ## Regression check
 
 `tools/compare.cjs` plays the same scripted run in several versions (fixed randomness, fake clock, same key presses) and screenshots them; `tools/diff.py` compares the screenshots pixel by pixel. See the header of `tools/compare.cjs` for usage.
