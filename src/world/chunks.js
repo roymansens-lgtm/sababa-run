@@ -57,12 +57,13 @@ const rothPaveTex = stripTex(512, 512, g => {
   g.fillStyle = 'rgba(120,95,60,.25)'; for(let y=0;y<512;y+=64) g.fillRect(0, y, 512, 3);
   g.fillStyle = '#c9b38c'; g.fillRect(0,0,14,512); g.fillRect(498,0,14,512);
 });
-// Rothschild: the same strip paints road edge | tree bed | bike lane (lane 0) | gravel centre (lane 1)
+// Rothschild: the same strip paints road edge | tree strip | bike lane (lane 0) | gravel centre (lane 1)
 const rothLeftTex = stripTex(512, 512, g => {
   const m = 512/5.6;                                     // px per metre, x = -4.5 at u = 0
   g.fillStyle = '#3b3b40'; g.fillRect(0, 0, 0.5*m, 512);
   g.fillStyle = '#e8e2d8'; g.fillRect(0.5*m - 4, 0, 8, 512); g.fillRect(1.2*m - 4, 0, 8, 512);
-  g.fillStyle = '#8a7158'; g.fillRect(0.5*m + 4, 0, 0.7*m - 8, 512);                       // tree bed
+  g.fillStyle = '#cfc6b6'; g.fillRect(0.5*m + 4, 0, 0.7*m - 8, 512);                       // tree strip: paving stones (the trees stand in curbed pits)
+  g.fillStyle = 'rgba(120,105,85,.35)'; for(let y=0;y<512;y+=28) g.fillRect(0.5*m + 4, y, 0.7*m - 8, 2);
   g.fillStyle = '#5cb85c'; g.fillRect(1.2*m + 4, 0, 2.2*m - 4, 512);                       // bike lane
   g.fillStyle = '#f4efe6'; g.fillRect(1.2*m + 4, 0, 6, 512); g.fillRect(3.4*m - 6, 0, 6, 512);
   g.strokeStyle = '#f4efe6'; g.lineWidth = 6; g.lineCap = 'round';

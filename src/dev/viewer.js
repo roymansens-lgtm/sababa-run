@@ -34,12 +34,22 @@ const SETUPS = {
   crown:     { make: [() => fanPalm(9.5), () => voxelPalm(9.5, r)], gap: 3.2, cam: [0, 9.6, 7.5], look: [0, 9.2, 0] },
   lifeguard: { make: [() => lifeguard(), () => voxelLifeguard()], gap: 4.4, cam: [1.2, 3.6, 10.5], look: [1.2, 2.6, 0] },
   ficus:     { make: [() => ficus(), () => voxelFicus(r)], gap: 5.2, cam: [0.6, 4.2, 15.5], look: [0.6, 3.6, 0], runner: [8.6, 1.5, -0.4], d: 1 },
+  ficusbase: { make: [() => ficusOnStreet()], gap: 0, cam: [1.25, 1.9, 1.9], look: [0, 0.05, -0.1], d: 1 },
+  ficusbase2:{ make: [() => ficusOnStreet()], gap: 0, cam: [3.4, 2.6, 6.5], look: [0, 0.6, -1.0], runner: [1.4, 1.2, -0.5], d: 1 },   // the tree pit between road and bike lane
   ficusup:   { make: [() => voxelFicus(r)], gap: 0, cam: [1.5, 1.7, 7.5], look: [0, 6.5, -2], runner: [1.8, 2.5, 0.3], d: 1 },   // looking up from under the canopy
   bauhaus:   { make: [() => bauhaus(10, 11, 13, 1), () => voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1))],
                gap: 7.5, cam: [-6, 5.5, 22], look: [1.0, 5.5, 0], runner: [-0.6, 7.2, 0.3], d: 1 },
   bauhausst: { make: [() => voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1))], gap: 0, cam: [-15, 3.2, 13], look: [0, 6.2, -1.5], runner: [-6.5, 5.5, -0.6], d: 1 },   // from the street, as you run past
   kiosk:     { make: [() => rothKiosk(), () => voxelKiosk()], gap: 2.6, cam: [0.4, 2.6, 7.4], look: [0.4, 1.4, -0.6], runner: [4.6, 0.9, -0.5], d: 1 },
 };
+/* a ficus in its tree pit with the real strips around it (left side of Rothschild, seen from the lanes):
+   road | white line | 0.7 m tree strip | white line | bike lane */
+function ficusOnStreet(){
+  const g = new THREE.Group(), flat = (w, x, c) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 12), M(c, 0.95)); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.003, 0); p.receiveShadow = true; g.add(p); };
+  flat(3, -1.85, 0x3b3b40); flat(0.7, 0, 0xcfc6b6); flat(2.2, 1.45, 0x5cb85c); flat(0.05, -0.35, 0xe8e2d8); flat(0.05, 0.35, 0xe8e2d8); flat(2.2, 3.65, 0xd8c7a6);
+  g.add(voxelFicus(r));
+  return g;
+}
 /* NPCs: ?model=npc&view=joggers|faces|cyclists|run (the real game obstacles, next to the runner) */
 if (which === 'npc'){
   const view = q.get('view') || 'joggers', t = Number(q.get('t') || 0.4);

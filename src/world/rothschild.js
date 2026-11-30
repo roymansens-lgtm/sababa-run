@@ -124,8 +124,9 @@ function bench(){
 
 /* places Rothschild scenery (order matters: seeded RNG) */
 function buildRothschild(){
-  // voxel ficus rows (same 27 draws per tree as before); the right row sits half a gap behind the left one
-  for(let i=0;i<FICS;i++){ const f = voxelFicus(rnd); f.position.set(-3.95, 0, 8 - i*FIC_GAP); recycle(f, FICS*FIC_GAP, 14, {d:[1]}); }
+  // voxel ficus rows (same 27 draws per tree as before), each in its tree pit in the middle of the tree strip
+  // (x -4.0..-3.3 on the left, 3.3..4.0 on the right); the right row sits half a gap behind the left one
+  for(let i=0;i<FICS;i++){ const f = voxelFicus(rnd); f.position.set(-3.65, 0, 8 - i*FIC_GAP); recycle(f, FICS*FIC_GAP, 14, {d:[1]}); }   // centre of the 0.7 m tree strip
   for(let i=0;i<FICS;i++){ const f = voxelFicus(rnd); f.position.set(3.65, 0, 8 - FIC_GAP/2 - i*FIC_GAP); recycle(f, FICS*FIC_GAP, 14, {d:[1]}); }
   // voxel Bauhaus buildings: same draws (size, then the look the old material draw picked); a neighbour never repeats
   // the look before it, and every other building is mirrored front to back (rounded corner at the near or far end)
