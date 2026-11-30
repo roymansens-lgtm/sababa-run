@@ -19,6 +19,8 @@ import './player/player.js';
 import './ui/shop-ui.js';
 import './game/input.js';
 import { startLoop } from './game/loop.js';
+import { warmup } from './core/warmup.js';
+import { $ } from './ui/dom.js';
 
 window.__ok = true;
 
@@ -34,3 +36,14 @@ setupStaticShadows(movers, traffic);
 castShadows(runner.outer);
 
 startLoop();
+
+/* PLAY stays off (showing LOADING) until the warm-up is done: buildings built, shaders compiled, every model
+   on the GPU. window.__loading is also what the test tools wait for. */
+window.__loading = true;
+const play = $('startBtn'), shopBtn = $('shopBtn');
+play.disabled = true; play.classList.add('loading'); if (shopBtn) shopBtn.disabled = true;
+const t0 = performance.now();
+warmup().catch(e => console.warn('warm-up', e)).finally(() => {
+  window.__loading = false; window.__warmupMs = Math.round(performance.now() - t0);
+  play.disabled = false; play.classList.remove('loading'); if (shopBtn) shopBtn.disabled = false;
+});

@@ -159,6 +159,7 @@ function frame(now){
   if(curD !== runnerD){ runnerD = curD; castShadows(runner.outer, curD === 0); }
   if(G.state === 'run' && curD !== G.lastD){ G.lastD = curD; showToast(curD); }
 
+  if(window.__loading) return;   // the cover hides the view while loading: leave the CPU/GPU to the warm-up
   render();
 }
 

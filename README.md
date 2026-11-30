@@ -35,6 +35,7 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/ui/` | DOM helpers, banners, and the shop screen. `icons.js` renders each shop icon from the game's own 3D models (the item on the voxel runner, or the power's pickup), once, into a cached image. |
 | `src/game/` | Shared state `G`, game flow (start, die, pause, menu), input, and the main loop. |
 | `src/styles/main.css` | All UI styles (moved over unchanged from the original file). |
+| `src/core/warmup.js` | Load-time warm-up before PLAY turns on (buildings, cached people, shaders, GPU uploads); see the style guide's budget section. |
 | `src/core/voxel.js` | Voxel model builder: merged mesh per model, baked corner shading, coarser far versions (LOD). |
 | `src/world/models/` | Voxel models: palm, lifeguard tower, city bike and delivery e-bike (`bike.js`), shared e-scooter, matkot paddle, shop podium (a piece of Tayelet paving with blown sand), and `npc.js` (looks and poses for joggers, cyclists, couriers, scooter riders, beach-goers and pétanque players, built with the runner's builder and rig; people who never move are baked into one mesh). |
 | `viewer.html`, `src/dev/` | Dev-only model viewer: `npm run dev`, then open `/viewer.html?model=palm` (or `crown` for a close-up, `lifeguard`, `runner&view=front|side|back|face|run|wide`, `outfits`, `npc&view=joggers|faces|cyclists|heads|clubs|ebike|scooters|matkot|rally|beach|petanque`; add `&turn=1` to spin). |
@@ -93,7 +94,8 @@ the whole game reads as one set.
 ### 5. Detail levels and budget
 - Far versions are made automatically with `downsample(2)` or `downsample(3)` (each block takes its most common colour) and switch in with `THREE.LOD`: palms at 24 m, the tower at 30 m.
 - Triangle budget (near version): big hero props ≤ ~15k (tower 14.6k, kiosk 14.8k, Bauhaus ~14k, palm ~10k), the ficus ~24k (only the 3–4 nearest trees use it), vehicles ≤ ~8k, characters ≤ ~6k, small props ≤ ~2k. Far versions about a third; long streets get a very-far silhouette level too (ficus, Bauhaus). Phones switch levels 30% sooner.
-- Unique models that are slow to build (each Bauhaus building has its own size) are built in the background after load, a few milliseconds at a time.
+- Unique models that are slow to build (each Bauhaus building has its own size, ~0.1 s each on a desktop, 0.3-0.4 s on a phone) are built in Web Workers (`bauhaus.worker.js`) while the rest of the page loads, never on the main thread.
+- Nothing is built, compiled or uploaded for the first time during a run: `src/core/warmup.js` runs before PLAY turns on (it shows LOADING until then). It waits for the buildings, builds a sample of every obstacle and pickup, replays the first run's spawn rows (same seeded draws, then rewinds the sequence) so every person's parts are cached, and does one render with everything forced visible so every shader is compiled and every geometry and texture is on the GPU.
 - Shared geometry for repeats (5 palm variants for the whole street), ready for instancing.
 
 ### 6. Faces (runner and every NPC)

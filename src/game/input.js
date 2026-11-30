@@ -22,7 +22,7 @@ addEventListener('keydown', e => {
   else if(k === 'ArrowUp' || k === 'w' || k === 'W' || k === ' '){ act('up'); e.preventDefault(); }
   else if(k === 'ArrowDown' || k === 's' || k === 'S') act('down');
   else if(k === 'Escape' || k === 'p' || k === 'P') setPause(G.state === 'run');
-  else if(k === 'Enter' && (G.state === 'title' || G.state === 'dead')) start();
+  else if(k === 'Enter' && (G.state === 'title' || G.state === 'dead') && !window.__loading) start();
 });
 let sx = 0, sy = 0, swiped = false, tracking = false;
 renderer.domElement.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; swiped = false; tracking = true; });

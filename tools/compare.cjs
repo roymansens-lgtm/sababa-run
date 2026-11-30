@@ -61,6 +61,7 @@ async function capture(url, tag, scenario) {
   await page.addInitScript(s => { if (s.d !== undefined) window.__ONLY_D = s.d; if (s.god) window.__god = true; }, scenario);
   await page.goto(url);
   await page.waitForFunction(() => window.__q && window.__q.length > 0, null, { timeout: 30000 });
+  await page.waitForFunction(() => !window.__loading, null, { timeout: 90000, polling: 250 });   // load-time warm-up (PLAY is off until it is done); rAF is faked, so poll on a timer
   // CSS animations/transitions run on the real clock, not the fake one; freeze them so captures line up
   await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
   await page.evaluate(() => document.fonts.ready);

@@ -11,6 +11,8 @@ function canvasTex(w, h, draw){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+/* save / restore the world sequence (the load-time warm-up builds sample obstacles without using up any draws) */
+const rndState = () => seed, setRndState = s => { seed = s; };
 function scaleUV(geo, w, h){ const uv = geo.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*Math.max(1, Math.round(w/3)), uv.getY(i)*Math.max(1, Math.round(h/3))); }
 
-export { M, box, put, grp, canvasTex, rnd, scaleUV };
+export { M, box, put, grp, canvasTex, rnd, rndState, setRndState, scaleUV };

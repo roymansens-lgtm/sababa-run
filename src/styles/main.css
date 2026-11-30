@@ -614,3 +614,10 @@ img.vox-icon.lit{filter:none}
    and the pixel font scales with the screen (12px max, about 8.5px on a 320px phone), so no label clips */
 .shop .tabs{grid-template-columns:minmax(0,5.4fr) minmax(0,8.4fr) minmax(0,5.4fr) minmax(0,6.4fr) minmax(0,7.4fr)!important}
 .shop .tab{font-size:min(12px,calc((100vw - 64px) / 30.5))!important;letter-spacing:0!important;padding:10px 0!important;white-space:nowrap}
+
+/* PLAY while the game warms up at load (see core/warmup.js) */
+.btn.big.loading{animation:none;filter:saturate(.35) brightness(.95);cursor:progress}
+.btn.big.loading::after{display:none}
+.btn.big.loading .play-ic{display:none}
+.btn.big.loading{font-size:0}
+.btn.big.loading::before{content:'LOADING';font-size:22px;letter-spacing:.04em}
