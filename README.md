@@ -21,7 +21,7 @@ Controls: arrow keys / WASD, Space to jump, P or Esc to pause, Enter to start. O
 | `src/main.js` | Entry point. Builds the world in a fixed order (the layout comes from one seeded random sequence) and starts the loop. |
 | `src/core/scene.js` | Renderer, scene, camera, lights, resize handling. |
 | `src/core/voxelize.js` | The voxel pass: every non-box mesh added to the scene is replaced by a box of the same footprint. This is what gives the game its blocky look. |
-| `src/core/lighting.js` | Per-district lighting looks (Tayelet: golden-hour sun, soft shadows, sky gradient, warm haze, colour grading, ambient occlusion on high quality). Quality tier is picked automatically; force it with `?q=high` or `?q=low`. |
+| `src/core/lighting.js` | Per-district lighting looks, blended as you run between districts: Tayelet golden late afternoon, Rothschild shadier afternoon under the ficus, Jaffa sunset over the sea (low gold sun ahead-left, glowing stone fronts, long shadows, peach-pink horizon). Soft shadows, sky gradient, warm haze, colour grading, ambient occlusion on high quality. Quality tier is picked automatically; force it with `?q=high` or `?q=low`. |
 | `src/core/helpers.js` | Shared material cache `M()`, `box()`, `put()`, `grp()`, canvas textures, the seeded `rnd()`. |
 | `src/world/chunks.js` | Lanes, ground strips, recycling of scenery (`recycle`, `movers`), districts and `districtAt()`. |
 | `src/world/tayelet.js`, `rothschild.js`, `jaffa.js` | Each district's scenery models and their placement. |

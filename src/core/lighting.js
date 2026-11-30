@@ -2,9 +2,9 @@
 
    Each district has a lighting "look": the Tayelet a golden late afternoon by the sea, Rothschild a
    warmer, shadier afternoon under the ficus trees (higher sun, softer sky fill, so the canopy's
-   dappled shadows read on the boulevard). Jaffa still uses the original lighting values until it
-   gets its own pass. Moving between districts blends the looks with the same slow fade the game
-   already used for sky colour.
+   dappled shadows read on the boulevard), Jaffa the sunset over the sea (a low gold sun ahead-left
+   over the water, so the old stone fronts facing the sea glow, long shadows, a peach-pink horizon).
+   Moving between districts blends the looks with the same slow fade the game already used for sky colour.
 
    Render path: RenderPass -> (GTAO ambient occlusion, high quality only) -> GradePass.
    GradePass does the linear -> sRGB conversion the renderer used to do, plus a highlight
@@ -47,7 +47,17 @@ const ROTHSCHILD = {
   grade: 1, warmth: 0.045, contrast: 0.07, saturation: 0.1, vignette: 0.14,
   disc: new THREE.Vector3(-160, 95, -150), discColor: 0xffeccc,
 };
-const LOOKS = [TAYELET, ROTHSCHILD];                               // by district index; districts without a look use the original
+const JAFFA = {
+  sunDir: new THREE.Vector3(-0.74, 0.4, -0.42).normalize(),       // low sunset sun over the sea, ahead-left: the stone fronts across the road face it
+  sun: 0xffc488, sunI: 3.0,
+  hemiSky: 0xc3c8e2, hemiGround: 0xf0c48c, hemiI: 1.7,            // cool lilac sky fill against warm stone bounce: golden light, soft violet shade
+  fog: 0xf7c9a0, fogNear: 30, fogFar: 165,
+  skyTop: 0x4f86d2, skyHorizon: 0xffbf98, sunGlow: 0xffa468,
+  ao: 0.95,
+  grade: 1, warmth: 0.055, contrast: 0.075, saturation: 0.11, vignette: 0.13,
+  disc: new THREE.Vector3(-175, 24, -150), discColor: 0xffcf86,             // a big low sun over the water
+};
+const LOOKS = [TAYELET, ROTHSCHILD, JAFFA];                        // by district index
 
 /* ---------------- shadows ---------------- */
 renderer.shadowMap.enabled = true;

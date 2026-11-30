@@ -130,7 +130,7 @@ const stepMat = M(0xd6cfc4, 0.9), stepEdge = M(0xc4bcb0, 0.9), curbMat = M(0xe8e
 const foamMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.7});
 const seaMat = M(0x2aa6c4, 0.35), sandMat = M(0xf2dcb0, 1), deckMat = new THREE.MeshStandardMaterial({map:deckTex, roughness:0.92});
 const road2Mat = new THREE.MeshStandardMaterial({map:road2Tex, roughness:0.92});
-const jaffaQuayMat = new THREE.MeshStandardMaterial({map:jaffaQuayTex, roughness:0.95}), jaffaSeaMat = M(0x2bb3d6, 0.4);
+const jaffaQuayMat = new THREE.MeshStandardMaterial({map:jaffaQuayTex, roughness:0.95}), jaffaSeaMat = new THREE.MeshStandardMaterial({color:0x2a9cc2, roughness:0.24});   // port water: glossier, so the low sunset sun lays a bright path on it
 const segPlane = (parent, w, mat, x, y) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, SEG), mat); q.rotation.x = -Math.PI/2; q.position.set(x, y, 0); parent.add(q); return q; };
 
 /* places the ground strips, district side-ground segments and whitecaps (order matters: seeded RNG) */

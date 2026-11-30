@@ -156,7 +156,7 @@ function frame(now){
   tmpCol.setHex(DISTRICTS[curD].sun); baseSun.lerp(tmpCol, Math.min(1, dt*0.5));
   updateLighting(dt, curD, {sky: skyCol, fogFar: baseFar, sunColor: baseSun}, sunDisc);
   tagDynamic(obstacles, districtOfZ); tagDynamic(coins, districtOfZ); tagDynamic(gemObjs, districtOfZ); tagDynamic(pickups, districtOfZ);
-  if(curD !== runnerD){ runnerD = curD; castShadows(runner.outer, curD === 0); }
+  if(curD !== runnerD){ runnerD = curD; castShadows(runner.outer, curD === 0 || curD === 2); }   // the low Jaffa sun gives the runner a long shadow too
   if(G.state === 'run' && curD !== G.lastD){ G.lastD = curD; showToast(curD); }
 
   if(window.__loading) return;   // the cover hides the view while loading: leave the CPU/GPU to the warm-up
