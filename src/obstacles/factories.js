@@ -5,9 +5,11 @@ import { ficusBark, ficusLeaf, leafGeo } from '../world/rothschild.js';
 import { voxelKiosk } from '../world/models/kiosk.js';
 import { rug } from '../world/jaffa.js';
 import { makeMotorbike } from '../world/traffic.js';
-import { buildPerson, joggerLook, cyclistLook, courierLook, beachLook, elderLook, draws, posed, bakePerson, holdPaddle, paddleSpot, swing } from '../world/models/npc.js';
+import { buildPerson, joggerLook, cyclistLook, courierLook, beachLook, elderLook, draws, posed, bakePerson, POSES, holdPaddle, paddleSpot, swing } from '../world/models/npc.js';
 import { voxelBike, voxelEbike, PEDAL } from '../world/models/bike.js';
 import { voxelScooter } from '../world/models/scooter.js';
+import { dogMesh, boardMesh, curtainMeshes, strollerMesh, leashMesh, DOG_COLLAR, STROLLER_GRIP, LIMB_Y, DOGS, FABRIC } from '../world/models/rothprops.js';
+import { seeded } from '../core/voxel.js';
 import { runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
 
 /* rider on the city bike: seat position and the riding pose (leaning in, hands on the grips) */
@@ -200,6 +202,48 @@ function makeEbike(){
   return {mesh:g, kind:'block', len:1.8, extra:5};
 }
 function makeKioskObstacle(){ return {mesh: voxelKiosk(), kind:'block', len:2.0}; }   // Rothschild kiosk with its café set (no draws, as before)
+/* ---- Rothschild (replacing the old café table and scaffold) ----
+   q is a draw spawnRow already makes for every obstacle; these use it (and seeded() from it) instead of new draws */
+// a dog walker: owner at one side of the lane, dog pulling at the other, leash across it (jump)
+function makeDogWalker(q = 0.3){
+  const s = seeded(Math.floor(q * 1e6) + 17), g = new THREE.Group();
+  const p = buildPerson(cyclistLook(s(), s(), shirtColors)), holder = grp(g, -0.78, 0, 0.05);
+  holder.rotation.y = Math.PI / 2;                                    // facing the dog, side-on to you
+  holder.add(p.outer);
+  applyPose(p, { ...RUNNER_BASE, ...POSES.stand, shRx: -0.75, shRz: -0.05, elR: -0.2, headX: 0.15, spineX: -0.04 }, 1);
+  g.updateMatrixWorld(true);
+  const hand = p.arms.R.el.localToWorld(new THREE.Vector3(0, -0.36, 0.02));
+  bakePerson(p);
+  const dog = dogMesh((s() * DOGS.length) | 0); dog.position.set(0.52, 0, -0.05); g.add(dog);
+  g.add(leashMesh(hand, DOG_COLLAR.clone().add(dog.position)));
+  return {mesh:g, kind:'low', h:0.95, len:0.9};
+}
+// café A-board with the chalk menu, out on the path (jump)
+function makeSandwichBoard(q = 0.7){
+  const g = new THREE.Group(), b = boardMesh(); b.rotation.y = (q - 0.75) * 0.6; g.add(b);
+  return {mesh:g, kind:'low', h:0.95, len:0.9};
+}
+// low ficus limb with a curtain of hanging air roots (slide); the roots sway a little
+function makeRootCurtain(){
+  const g = new THREE.Group(), { limb, roots } = curtainMeshes(), pivot = grp(g, 0, LIMB_Y, 0);
+  g.add(limb); roots.position.y = -LIMB_Y; pivot.add(roots);
+  return {mesh:g, kind:'high', len:0.5, anim: t => { pivot.rotation.x = Math.sin(t * 1.6) * 0.05; pivot.rotation.z = Math.sin(t * 1.1) * 0.012; }};
+}
+// a parent pushing a pram toward you (change lane); same three draws as a jogger
+function makeStroller(){
+  const a = rnd(), b = rnd(), c = rnd();
+  const g = new THREE.Group(), pram = strollerMesh((c * FABRIC.length) | 0); pram.position.z = 0.3; g.add(pram);
+  const p = buildPerson(cyclistLook(a, b, shirtColors)); p.outer.position.z = 0.3 + STROLLER_GRIP.z - 0.47; g.add(p.outer);
+  const pose = { ...RUNNER_BASE, shRx: -0.78, shLx: -0.78, shRz: -0.02, shLz: 0.02, elR: -0.12, elL: -0.12, spineX: 0.06 };
+  const walk = t => {
+    const ph = t * 5.2, s = Math.sin(ph), k = Math.cos(ph);
+    pose.hipL = -s * 0.38; pose.hipR = s * 0.38; pose.kneeL = 0.08 + 0.4 * Math.max(0, -k); pose.kneeR = 0.08 + 0.4 * Math.max(0, k);
+    pose.ankL = 0.05; pose.ankR = 0.05; pose.hipsY = 0.985 + Math.abs(k) * 0.015;
+    applyPose(p, pose, 1);
+  };
+  walk(a * 6);
+  return {mesh:g, kind:'block', len:1.9, extra:1.3, anim: walk};
+}
 // Jaffa: a group hanging out and smoking in your lane (change lane)
 const smokeMat = new THREE.MeshBasicMaterial({color:0xe8eef2, transparent:true, opacity:.55, depthWrite:false});
 function makeSmokers(){
@@ -231,6 +275,6 @@ function makeSmokers(){
 // Jaffa: a black motorbike riding at you down your lane (change lane)
 function makeMotoRider(){ const m = makeMotorbike(); m.mesh.scale.setScalar(1.15); return {mesh:m.mesh, kind:'block', len:1.7, extra:6}; }
 
-export { makeScooter, makeScooterRider, makeLounger, makeMatkot, makeCafe, makeBranch, makeCyclist, makePetanque,
+export { makeDogWalker, makeSandwichBoard, makeRootCurtain, makeStroller, makeScooter, makeScooterRider, makeLounger, makeMatkot, makeCafe, makeBranch, makeCyclist, makePetanque,
   makeWorksite, makeJogger, makeCrates, makeRugLine, makeCart, makeJoggerGroup, makeEbike, makeKioskObstacle,
   makeSmokers, makeMotoRider };

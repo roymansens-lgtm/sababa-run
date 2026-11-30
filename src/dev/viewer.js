@@ -13,7 +13,8 @@ import { voxelLifeguard } from '../world/models/lifeguard.js';
 import { buildVoxelRunner, runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
 import { buildVoxelRunner as buildOldRunner } from './runner_old.js';
 import { styleOf, equip, SHOP } from '../shop/catalog.js';
-import { makeJogger, makeCyclist, makeJoggerGroup, makeEbike, makeScooter, makeScooterRider, makeMatkot, makePetanque } from '../obstacles/factories.js';
+import { makeJogger, makeCyclist, makeJoggerGroup, makeEbike, makeScooter, makeScooterRider, makeMatkot, makePetanque,
+  makeDogWalker, makeSandwichBoard, makeRootCurtain, makeStroller } from '../obstacles/factories.js';
 import { beachGroup } from '../world/beach.js';
 import { sceneAnims } from '../world/anims.js';
 import { joggerLook, cyclistLook, buildPerson } from '../world/models/npc.js';
@@ -91,6 +92,14 @@ if (which === 'npc'){
   } else if (view === 'clubs'){                // running clubs: every member in a different shirt colour
     applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -3.2, 1.5, 0);
     for (let i = 0; i < 4; i++){ const c = makeJoggerGroup(); c.anim(t * 7 + i); place(c.mesh, -2.4 + i * 1.7, -0.5 * (i % 2), 0); }
+  } else if (['dogwalker', 'board', 'roots', 'stroller'].includes(view)){   // Rothschild obstacles in a 2.2 m lane, the runner beside it
+    const lane = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 14), M(0xd8c7a6, 0.95)); lane.rotation.x = -Math.PI / 2; lane.position.set(C.x, 0.004, C.z); lane.receiveShadow = true; scene.add(lane);
+    for (const x of [-1.1, 1.1]){ const e = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 14), M(0xbfb09a, 0.95)); e.rotation.x = -Math.PI / 2; e.position.set(C.x + x, 0.006, C.z); scene.add(e); }
+    const v = Number(q.get('v') || 0);
+    const make = { dogwalker: () => makeDogWalker([0.31, 0.12, 0.47, 0.83][v]), board: () => makeSandwichBoard(0.7), roots: () => makeRootCurtain(), stroller: () => { for (let i = 0; i < v; i++) makeStroller(); return makeStroller(); } }[view];
+    const o = make(); if (o.anim) o.anim(t * 4); place(o.mesh, 0, 0, Number(q.get('ry') || 0)); items.push(o);
+    const pose = view === 'roots' ? runnerPose(q.get('pose') || 'run', 1.1, 0) : { ...RUNNER_BASE };
+    applyPose(runner, pose, 1); place(runner.outer, { dogwalker: 2.0, board: 1.45, roots: 2.25, stroller: 1.55 }[view], 0.5, -0.35);
   } else if (view === 'cyclists'){
     applyPose(runner, { ...RUNNER_BASE }, 1); place(runner.outer, -2.3, 0.6, 0.5);
     for (let i = 0; i < 3; i++){ const c = makeCyclist(); c.anim(t + i * 0.25); place(c.mesh, -0.9 + i * 1.5, -i * 0.3, 0.75); items.push(c); }
@@ -99,8 +108,9 @@ if (which === 'npc'){
     for (let i = 0; i < 6; i++){ const j = makeJogger(); j.anim(t * 7 + i * 1.3); if (view === 'faces') applyPose(j.mesh.userData.person, { ...RUNNER_BASE }, 1); place(j.mesh, -1.5 + i * 0.95, -0.2 * (i % 2), 0.15); items.push(j); }
   }
   const CAM = { matkot: [[0.6, 2.0, 5.6], [0.6, 1.1, 0]], petanque: [[0.2, 1.9, 5.0], [0.2, 0.9, 0]], beach: [[0.8, 3.2, 7.8], [0.8, 0.6, 0]], rally: [[0, 2.2, 6.4], [0, 1.1, 0]], heads: [[0.6, 1.8, 3.6], [0.6, 1.5, 0]], ebike: [[0.2, 1.9, 5.4], [0.2, 0.95, 0]], scooters: [[0, 1.9, 5.6], [0, 0.8, 0]], clubs: [[0, 2.2, 7.5], [0, 1.0, 0]], joggers: [[0, 1.6, 6.2], [0, 1.0, 0]], faces: [[-0.6, 1.85, 3.0], [-0.6, 1.6, 0]], cyclists: [[0.3, 1.9, 6.0], [0.3, 1.0, 0]],
+                dogwalker: [[0.9, 1.7, 4.6], [0.6, 0.6, 0]], board: [[0.75, 1.35, 3.4], [0.7, 0.75, 0]], roots: [[0.9, 2.0, 5.6], [0.9, 1.6, 0]], stroller: [[1.4, 1.75, 4.6], [0.7, 0.8, 0]],
                 run: [[0, 1.6, 6.2], [0, 1.0, 0]] }[view];
-  SETUPS.npc = { make: [], gap: 0, cam: CAM[0], look: CAM[1] };
+  SETUPS.npc = { make: [], gap: 0, cam: CAM[0], look: CAM[1], d: Number(q.get('d') ?? 0) };
 }
 /* pickup: ?model=pickup, the shield power-up (Star of David) as it floats in the game, next to the runner */
 if (which === 'pickup'){
