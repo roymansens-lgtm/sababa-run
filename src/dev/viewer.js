@@ -8,6 +8,10 @@ import { rothKiosk, ficus, bauhaus } from '../world/rothschild.js';
 import { voxelBauhaus } from '../world/models/bauhaus.js';
 import { voxelFicus } from '../world/models/ficus.js';
 import { voxelKiosk } from '../world/models/kiosk.js';
+import { buildJaffaHouse } from '../world/models/jaffahouse-build.js';
+import { voxelClockTower } from '../world/models/clocktower.js';
+import { voxelStall } from '../world/models/stall.js';
+import { voxelLOD } from '../core/voxel.js';
 import { voxelPalm } from '../world/models/palm.js';
 import { voxelLifeguard } from '../world/models/lifeguard.js';
 import { buildVoxelRunner, runnerPose, applyPose, RUNNER_BASE } from '../player/runner.js';
@@ -41,8 +45,19 @@ const SETUPS = {
   bauhaus:   { make: [() => bauhaus(10, 11, 13, 1), () => voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1))],
                gap: 7.5, cam: [-6, 5.5, 22], look: [1.0, 5.5, 0], runner: [-0.6, 7.2, 0.3], d: 1 },
   bauhausst: { make: [() => voxelBauhaus(10, 11, 13, 1, Number(q.get('look') ?? 1))], gap: 0, cam: [-15, 3.2, 13], look: [0, 6.2, -1.5], runner: [-6.5, 5.5, -0.6], d: 1 },   // from the street, as you run past
+  jhouse:    { make: [() => jaffaHouse(10, 9.6, 11.5, 1, Number(q.get('look') ?? 0))], gap: 0, cam: [-13, 3.0, 12], look: [0, 5.2, -1.5], runner: [-5.5, 4.5, -0.6], d: 2 },   // from the street, as you run past
+  jhouse2:   { make: [() => jaffaHouse(8, 8.4, 9, 1, 1, true), () => jaffaHouse(9, 10, 12, 1, 2)], gap: 5.2, cam: [-16, 4.0, 15], look: [0, 5.5, -1], d: 2 },
+  jtower:    { make: [() => voxelClockTower()], gap: 0, cam: [-9, 4.5, 24], look: [0, 11.5, 0], runner: [-3.2, 4.2, 0.3], d: 2 },
+  jtowerup:  { make: [() => voxelClockTower()], gap: 0, cam: [-3, 15, 9], look: [0, 19, 0], d: 2 },
   kiosk:     { make: [() => rothKiosk(), () => voxelKiosk()], gap: 2.6, cam: [0.4, 2.6, 7.4], look: [0.4, 1.4, -0.6], runner: [4.6, 0.9, -0.5], d: 1 },
 };
+/* a Jaffa house as the game will place it (three detail levels) */
+function jaffaHouse(w, d, h, side, look, flip = false){
+  const G = buildJaffaHouse(w, d, h, side, look, flip), g = new THREE.Group();
+  g.add(voxelLOD([[G.near, 0], [G.far, 30], [G.vfar, 70]])); g.userData.tris = G.near.index.count / 3;
+  console.info('[jaffa house] triangles near/far/vfar:', G.near.index.count / 3, G.far.index.count / 3, G.vfar.index.count / 3);
+  return g;
+}
 /* a ficus in its tree pit with the real strips around it (left side of Rothschild, seen from the lanes):
    road | white line | 0.7 m tree strip | white line | bike lane */
 function ficusOnStreet(){
@@ -119,6 +134,15 @@ if (which === 'pickup'){
   const p = makePowerup('shield'); p.mesh.position.set(C.x + 0.6, C.y, C.z); p.icon.position.y = 1.15;
   p.icon.rotation.y = Number(q.get('ry') || 0); scene.add(p.mesh); castShadows(p.mesh);
   SETUPS.pickup = { make: [], gap: 0, cam: [0, 1.6, 4.2], look: [0, 1.1, 0] };
+}
+/* Jaffa market stalls: ?model=jstall (the 3 variants in a row, the runner beside them) */
+if (which === 'jstall'){
+  const one = q.get('v');
+  const vs = one !== null ? [Number(one)] : [0, 1, 2];
+  vs.forEach((v, i) => { const st = voxelStall(v); st.position.set(C.x + (i - (vs.length - 1) / 2) * 3.2, C.y, C.z); scene.add(st); castShadows(st); st.traverse(m => { if (m.isMesh) m.receiveShadow = true; }); });
+  const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, { ...RUNNER_BASE }, 1);
+  rr.outer.position.set(C.x + (vs.length === 1 ? 1.9 : 4.9), C.y, C.z + 1.0); rr.outer.rotation.y = -0.4; scene.add(rr.outer); castShadows(rr.outer);
+  SETUPS.jstall = vs.length === 1 ? { make: [], gap: 0, cam: [0.8, 2.0, 5.0], look: [0.3, 1.2, 0], d: 2 } : { make: [], gap: 0, cam: [0.8, 2.6, 9.0], look: [0.8, 1.2, 0], d: 2 };
 }
 /* outfits: ?model=outfits, five shop looks on the new runner */
 if (which === 'outfits'){
