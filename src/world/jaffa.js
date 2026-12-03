@@ -5,6 +5,7 @@ import { fanPalm, lamp } from './tayelet.js';
 import { sceneAnims } from './anims.js';
 import { voxelJaffaHouse, voxelTower } from './models/bauhaus.js';
 import { voxelStall } from './models/stall.js';
+import { jaffaPerson } from './models/jaffanpc.js';
 import { quality } from '../core/lighting.js';
 const LOD_K = quality === 'low' ? 0.7 : 1;                              // phones switch to the lighter versions sooner
 
@@ -256,6 +257,24 @@ function buildJaffa(){
   for(let i=0;i<10;i++){ const r = box(3 + rnd()*3, 1.6 + rnd(), 2.5 + rnd()*2, M([0x8f8a80, 0x7d786f, 0xa29d92][i%3], 1));     // breakwater rocks
     r.position.set(-34 - rnd()*4, -0.6, 6 - i*18); r.rotation.y = rnd(); recycle(r, 180, 14, {d:[2]}); }
   sceneAnims.push(boatsAnim);
+  placeJaffaPeople();
+}
+
+/* Jaffa people (scenery): shoppers at the stalls, a ka'ak seller by a bakery, fishermen on the quay edge with their
+   lines in the water, tourists photographing the clock tower and the sea. Placed last and with fixed spots, so they
+   take nothing from the world's random sequence (the run stays the same). 9 baked figures, reused. */
+function placeJaffaPeople(){
+  const put1 = (o, x, z, ry) => { o.position.set(x, 0, z); o.rotation.y = ry; recycle(o, 184, 14, {d:[2]}); };
+  const W = -Math.PI / 2, E = Math.PI / 2;                                 // facing the sea / facing the road
+  // shoppers browsing a stall (the stalls stand at x -7.4, facing the promenade)
+  [[0, 1, 0], [2, 2, 1], [4, 3, 0], [6, 1, 1], [9, 2, 0], [12, 3, 1]].forEach(([i, sd, v]) => put1(jaffaPerson('shopper', sd, v), -5.75, 8 - i * 11.5 - 1.0 + v * 0.6, W + (v ? 0.3 : -0.2)));
+  put1(jaffaPerson('vendor', 1), -5.5, 8 - 5 * 11.5 - 4.5, E - 0.3);                       // ka'ak seller by a bakery
+  // fishermen on the quay edge, rods out over the water
+  [[-20, 1], [-62, 2], [-105, 1], [-150, 2]].forEach(([z, sd], k) => put1(jaffaPerson('fisher', sd), -9.75, z, W + (k & 1 ? 0.15 : -0.1)));
+  // tourists: one photographing the clock tower across the road, one with a map, one photographing the sea
+  put1(jaffaPerson('tourist', 1, 0), -5.9, -31, Math.atan2(23, -9));                     // between two stalls, at the promenade edge
+  put1(jaffaPerson('tourist', 2, 1), -6.0, -90, E - 0.4);
+  put1(jaffaPerson('tourist', 3, 0), -9.2, -128, W + 0.4);
 }
 
 export { rug, rugCols, kilimMats, buildJaffa };
