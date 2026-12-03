@@ -25,14 +25,23 @@ const DEMO = [['coin', .12], ['coin', .12], ['coin', .12], ['coin', .12], ['coin
   const r = await p.evaluate(async demo => {
     const S = await import('/src/sound.js');
     let t0 = performance.now(); const song = await S.renderSong(); const songMs = performance.now() - t0;
+    t0 = performance.now(); const jaffa = await S.renderJaffaSong(); const jaffaMs = performance.now() - t0;
     t0 = performance.now(); await S.renderAllSfx(); const fxMs = performance.now() - t0;
     const d = song.getChannelData(0); let step = 0; for (let i = 1; i < d.length; i++) step += Math.abs(d[i] - d[i - 1]); step /= d.length;
     let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v));
-    return { sr: song.sampleRate, song: Array.from(d), songMs: Math.round(songMs), fxMs: Math.round(fxMs), seam: +(Math.abs(d[0] - d[d.length - 1]) / step).toFixed(2), peak: +peak.toFixed(2), secs: +(d.length / song.sampleRate).toFixed(1) };
+    const j = jaffa.getChannelData(0); let jstep = 0; for (let i = 1; i < j.length; i++) jstep += Math.abs(j[i] - j[i - 1]); jstep /= j.length;
+    return { jaffa: Array.from(j), jaffaMs: Math.round(jaffaMs), jseam: +(Math.abs(j[0] - j[j.length - 1]) / jstep).toFixed(2), sr: song.sampleRate, song: Array.from(d), songMs: Math.round(songMs), fxMs: Math.round(fxMs), seam: +(Math.abs(d[0] - d[d.length - 1]) / step).toFixed(2), peak: +peak.toFixed(2), secs: +(d.length / song.sampleRate).toFixed(1) };
   }, DEMO);
   const sr = r.sr;
   wav(path.join(outDir, 'soundtrack.wav'), [Float32Array.from([...r.song, ...r.song])], sr);   // twice: listen for the loop point
   console.log(`soundtrack: ${r.secs} s loop, rendered in ${r.songMs} ms, peak ${r.peak}, seam jump ${r.seam}x an average step`);
+  wav(path.join(outDir, 'jaffa-theme.wav'), [Float32Array.from([...r.jaffa, ...r.jaffa])], sr);
+  console.log(`jaffa theme: rendered in ${r.jaffaMs} ms, seam jump ${r.jseam}x an average step`);
+  // the cross-fade as heard in a run: main theme, into Jaffa at 16 s (3 s fade, the loops in step), back out at 40 s
+  { const n = 56 * sr, L = r.song.length, o = new Float32Array(n);
+    for (let i = 0; i < n; i++){ const t = i / sr, w = t < 16 ? 0 : t < 19 ? (t - 16) / 3 : t < 40 ? 1 : t < 43 ? 1 - (t - 40) / 3 : 0;
+      o[i] = r.song[i % L] * (1 - w) + r.jaffa[i % L] * w; }
+    wav(path.join(outDir, 'jaffa-transition.wav'), [o], sr); }
   // sfx: render again in node-side buffers
   const fx = await p.evaluate(async () => { const S = await import('/src/sound.js'), b = await S.renderAllSfx(), o = {}; for (const k in b) o[k] = Array.from(b[k].getChannelData(0)); return o; });
   console.log(`sound effects: ${Object.keys(fx).length}, rendered in ${r.fxMs} ms total`);

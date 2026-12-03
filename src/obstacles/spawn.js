@@ -40,7 +40,8 @@ function spawnRow(z){
     if(o.kind === 'block') open[lane] = false;
   }
   if(rnd() < 0.11 && pickups.length === 0 && G.state === 'run'){
-    const types = ['shield', 'magnet', 'boost'], q = makePowerup(types[(rnd()*3)|0]);
+    // which power: one draw as always; with the Lucky Star upgrade half of them are shields
+    const pr = rnd(), type = owned.has('starOften') ? (pr < 0.5 ? 'shield' : pr < 0.75 ? 'magnet' : 'boost') : ['shield', 'magnet', 'boost'][(pr*3)|0], q = makePowerup(type);
     q.mesh.position.set(LANES[free], 0, z + 8); scene.add(q.mesh); pickups.push(q);
   }
   if(rnd() < (owned.has('lucky') ? 0.1 : 0.05) && G.state === 'run'){   // rare diamond

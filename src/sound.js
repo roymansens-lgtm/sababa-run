@@ -38,7 +38,7 @@ function noise(ctx){
   return (noiseBuf = b);
 }
 /* one note: oscillator (pulse duty, or 'triangle' / 'sine'), simple attack/decay envelope, optional pitch slide and vibrato */
-function note(ctx, out, t, pitch, dur, { wave = 0.5, vol = 0.2, a = 0.004, rel = 0.04, slideTo, slideT, vib = 0, vibRate = 6, decay = 0, hz = false } = {}){
+function note(ctx, out, t, pitch, dur, { wave = 0.5, vol = 0.2, a = 0.004, rel = 0.04, slideTo, slideT, vib = 0, vibRate = 6, decay = 0, sustain = 0.55, hz = false } = {}){
   // pitch (and slideTo) are MIDI note numbers, or frequencies in Hz with hz: true
   const o = ctx.createOscillator(), g = ctx.createGain(), f = hz ? pitch : mtof(pitch);
   if (typeof wave === 'number') o.setPeriodicWave(pulse(ctx, wave)); else o.type = wave;
@@ -46,8 +46,8 @@ function note(ctx, out, t, pitch, dur, { wave = 0.5, vol = 0.2, a = 0.004, rel =
   if (slideTo !== undefined) o.frequency.exponentialRampToValueAtTime(hz ? slideTo : mtof(slideTo), t + (slideT ?? dur));
   if (vib){ const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vibRate; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * vib, t + Math.min(0.25, dur)); l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur + rel); }
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a);
-  if (decay) g.gain.setTargetAtTime(vol * 0.55, t + a, decay);
-  g.gain.setValueAtTime(decay ? vol * 0.55 : vol, Math.max(t + a, t + dur - 0.001)); g.gain.linearRampToValueAtTime(0, t + dur + rel);
+  if (decay) g.gain.setTargetAtTime(vol * sustain, t + a, decay);
+  g.gain.setValueAtTime(decay ? vol * sustain : vol, Math.max(t + a, t + dur - 0.001)); g.gain.linearRampToValueAtTime(0, t + dur + rel);
   o.connect(g).connect(out); o.start(t); o.stop(t + dur + rel + 0.01);
 }
 /* noise hit through a filter: drums, whooshes, crunches */
@@ -123,6 +123,80 @@ function buildSong(ctx, out){
     for (let k = 0; k < 8; k++) hiss(ctx, out, t0 + k * E8, k % 2 ? 0.05 : 0.025, { vol: k % 2 ? 0.05 : 0.03, f: 8000 });
   });
 }
+/* ---------- the Jaffa variation ----------
+   Same tempo and the same 28-bar length as the main theme, so the two loops run in step and crossing into or out of
+   Jaffa is a simple cross-fade on the beat. D Hijaz (D Eb F# G A Bb C: the augmented second Eb-F# gives the Middle
+   Eastern colour), over D / Gm / Cm; a plucked, oud-like pulse lead with grace-note turns, a plucked oud bass line,
+   a darbuka playing maqsum (doum - tek - tek - doum - tek) with a light riq jingle. All original. */
+const CHJ = { D: [50, 54, 57], Gm: [43, 46, 50], Cm: [48, 51, 55] };
+const JA = [
+  ['D',  [[74, 2], [75, 1], [74, 1], [72, 1], [70, 1], [69, 2]]],
+  ['D',  [[69, 1], [70, 1], [72, 1], [70, 1], [69, 2], [66, 1], [67, 1]]],
+  ['Gm', [[67, 2], [70, 1], [69, 1], [67, 2], [66, 1], [63, 1]]],
+  ['D',  [[62, 4], [null, 2], [66, 1], [69, 1]]],
+  ['D',  [[74, 1], [75, 1], [78, 2], [75, 1], [74, 1], [72, 2]]],
+  ['Cm', [[72, 1], [75, 1], [72, 1], [70, 1], [69, 2], [70, 1], [72, 1]]],
+  ['Gm', [[70, 2], [69, 1], [67, 1], [66, 2], [63, 1], [66, 1]]],
+  ['D',  [[62, 4], [null, 4]]],
+];
+const JB = [
+  ['Gm', [[79, 3], [79, 3], [78, 2]]],
+  ['D',  [[78, 3], [75, 3], [74, 2]]],
+  ['Cm', [[75, 3], [72, 3], [70, 2]]],
+  ['D',  [[69, 6], [null, 2]]],
+  ['Gm', [[79, 1], [78, 1], [79, 1], [81, 1], [82, 2], [81, 2]]],
+  ['D',  [[78, 1], [75, 1], [78, 1], [79, 1], [81, 2], [78, 2]]],
+  ['Cm', [[75, 2], [74, 1], [72, 1], [70, 2], [69, 2]]],
+  ['D',  [[74, 4], [null, 4]], 'fill'],
+];
+const JC = [                                                            // a quick taqsim-like run and back home
+  ['D',  [[62, 1], [63, 1], [66, 1], [67, 1], [69, 1], [70, 1], [72, 1], [74, 1]]],
+  ['Gm', [[75, 2], [74, 1], [72, 1], [70, 2], [69, 2]]],
+  ['Cm', [[72, 1], [70, 1], [69, 1], [67, 1], [66, 1], [67, 1], [69, 1], [70, 1]]],
+  ['D',  [[69, 2], [66, 2], [62, 2], [null, 2]], 'fill'],
+];
+const JSONG = [...JA.map(b => [b[0], b[1], b[2], 'A']), ...JB.map(b => [b[0], b[1], b[2], 'B']), ...JA.map(b => [b[0], b[1], b[2], 'A2']), ...JC.map(b => [b[0], b[1], b[2], 'C'])];
+function buildJaffaSong(ctx, out){
+  const lead = ctx.createGain(); lead.connect(out);
+  const echo = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
+  echo.delayTime.value = E8 * 3; fb.gain.value = 0.22; wet.gain.value = 0.22; lead.connect(echo); echo.connect(fb).connect(echo); echo.connect(wet).connect(out);
+  const oud = (t, m, d, vol, o = lead) => note(ctx, o, t, m, Math.min(d, 0.5), { wave: 0.3, vol, a: 0.003, decay: 0.07, sustain: 0.12, rel: 0.05 });   // plucked: bright attack, quick fall
+  JSONG.forEach(([ch, mel, fill, sec], bar) => {
+    const t0 = bar * BAR, chord = CHJ[ch];
+    // lead: plucked; long notes get a trill-like turn (up a step and back) and are re-plucked, the oud way
+    let t = t0;
+    for (const [m, len] of mel){
+      const d = len * E8;
+      if (m !== null){
+        if (len >= 2 && (bar + Math.round(t / E8)) % 2 === 0){ oud(t, m + 1, 0.04, 0.1); oud(t + 0.04, m, 0.05, 0.1); oud(t + 0.09, m, d - 0.09, 0.14); }
+        else oud(t, m, d, 0.14);
+        if (len >= 4) for (let k = 2; k < len; k += 2) oud(t + k * E8, m, E8 * 2, 0.08);   // tremolo re-plucks on the held notes
+        if (sec === 'A2') oud(t, m - 12, d, 0.07, out);                                   // the reprise doubled an octave down
+      }
+      t += d;
+    }
+    // oud bass: root on 1, root on the "and" of 2, fifth on 3, a step above the root leading back
+    const r = chord[0] - 12 + (chord[0] < 40 ? 12 : 0);
+    [[0, r, 2], [3, r, 1], [4, r + 7, 2], [6, r + (bar % 2 ? 1 : 12), 1], [7, r + 7, 1]].forEach(([e, m, len]) =>
+      note(ctx, out, t0 + e * E8, m, len * E8 - 0.03, { wave: 'triangle', vol: 0.32, decay: 0.12, sustain: 0.3, rel: 0.03 }));
+    // a thin pulse arpeggio over the chord from B on, as in the main theme
+    if (sec !== 'A') for (let k = 0; k < 16; k++){ const m = chord[k % 3] + 24 + (k % 6 >= 3 ? 12 : 0); note(ctx, out, t0 + k * E8 / 2, m, E8 / 2 - 0.01, { wave: 0.125, vol: 0.03, a: 0.002, rel: 0.01 }); }
+    // darbuka, maqsum in 8ths: D T . T D . T . ; doum = a low drum with a pitch drop, tek = a bright slap
+    ['D', 'T', '', 'T', 'D', '', 'T', fill ? 'T' : ''].forEach((h, k) => {
+      const tt = t0 + k * E8;
+      if (h === 'D') note(ctx, out, tt, 125, 0.16, { hz: true, wave: 'triangle', vol: 0.5, slideTo: 62, slideT: 0.14, rel: 0.03 });
+      else if (h === 'T'){ hiss(ctx, out, tt, 0.05, { vol: 0.16, type: 'bandpass', f: 3400, q: 1.6 }); note(ctx, out, tt, 420, 0.03, { hz: true, wave: 'triangle', vol: 0.08, slideTo: 300 }); }
+    });
+    if (fill) for (let k = 8; k < 16; k++) hiss(ctx, out, t0 + k * E8 / 2, 0.035, { vol: 0.06 + (k - 8) * 0.01, type: 'bandpass', f: 3000, q: 1.4 });   // a tek roll into the next section
+    for (let k = 0; k < 16; k++) hiss(ctx, out, t0 + k * E8 / 2 + (k & 1 ? 0.012 : 0), 0.03, { vol: k % 4 === 2 ? 0.045 : 0.02, f: 9000 });   // riq jingles, lightly swung
+  });
+}
+async function renderJaffaSong(sr = 22050){
+  const tail = 1.5, ctx = new OfflineAudioContext(1, Math.ceil((SONG_LEN + tail) * sr), sr);
+  buildJaffaSong(ctx, ctx.destination);
+  return seamless(await ctx.startRendering(), SONG_LEN);
+}
+
 /* fold the rendered tail back over the start so the loop has no seam */
 function seamless(buf, L){
   const sr = buf.sampleRate, n = Math.floor(L * sr), T = buf.length - n, out = new AudioBuffer({ numberOfChannels: buf.numberOfChannels, length: n, sampleRate: sr });
@@ -179,11 +253,24 @@ async function renderAllSfx(sr = 22050){
 async function startMusic(){
   if (S.started || !S.ctx) return; S.started = true;
   const t0 = performance.now(), buf = await renderSong();
+  S.mainGain = S.ctx.createGain(); S.mainGain.gain.value = S.district === 2 ? 0 : 1; S.mainGain.connect(S.music);
+  S.jaffaGain = S.ctx.createGain(); S.jaffaGain.gain.value = 0; S.jaffaGain.connect(S.music);
   const s = S.ctx.createBufferSource(); s.buffer = buf; s.loop = true;
   const t = S.ctx.currentTime; S.music.gain.setValueAtTime(0, t); S.music.gain.linearRampToValueAtTime(MUSIC_VOL * S.duck, t + 1.5);
-  s.connect(S.music); s.start();
+  s.connect(S.mainGain); s.start(t); S.songStart = t;
   S.renderMs = Math.round(performance.now() - t0);
   if (import.meta.env.DEV) console.info('[sound] soundtrack rendered in', S.renderMs, 'ms');
+  // the Jaffa variation: same length and tempo, started in step with the main theme so the cross-fade lands on the beat
+  const jb = await renderJaffaSong(), j = S.ctx.createBufferSource(); j.buffer = jb; j.loop = true; j.connect(S.jaffaGain);
+  j.start(S.ctx.currentTime, (S.ctx.currentTime - S.songStart) % SONG_LEN);
+  setJaffaMix(S.district === 2, 0.05);
+  S.jaffaReady = true;
+}
+/* cross-fade between the main theme and the Jaffa variation (~2.5 s) */
+const JAFFA_LEVEL = 1.25;                                                     // the Jaffa mix is a little quieter: match the main theme
+function setJaffaMix(on, tc = 0.8){
+  if (!S.mainGain) return; const t = S.ctx.currentTime;
+  S.mainGain.gain.setTargetAtTime(on ? 0 : 1, t, tc); S.jaffaGain.gain.setTargetAtTime(on ? JAFFA_LEVEL : 0, t, tc);
 }
 function unlock(){
   if (!audio.actx){ try { audio.actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ return; } }
@@ -217,7 +304,7 @@ function duckFor(secs){
 
 /* called every frame by the game loop: district jingle, lower the music while paused or shopping */
 function updateSound(district, state){
-  if (district !== S.district){ if (S.district >= 0 && state === 'run') sfx('district'); S.district = district; }
+  if (district !== S.district){ if (S.district >= 0 && state === 'run') sfx('district'); if ((district === 2) !== (S.district === 2)) setJaffaMix(district === 2); S.district = district; }
   if (!S.ctx) return;
   const duck = state === 'pause' ? 0.35 : state === 'shop' ? 0.6 : 1;
   if (duck !== S.duck){ S.duck = duck; S.music.gain.setTargetAtTime(MUSIC_VOL * duck, S.ctx.currentTime, 0.2); }
@@ -233,4 +320,4 @@ const onSoundChange = cb => { listeners.push(cb); cb(S.on); };
 // clicks on every menu, shop and pause button
 addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && !e.target.closest('#startBtn,#againBtn')) sfx('click'); }, true);
 
-export { updateSound, setSound, onSoundChange, unlock, sfx, S as soundState, renderSong, renderSfx, renderAllSfx, SFX, SFX_LEN, SONG_LEN };
+export { updateSound, setSound, onSoundChange, unlock, sfx, S as soundState, renderSong, renderJaffaSong, renderSfx, renderAllSfx, SFX, SFX_LEN, SONG_LEN };

@@ -6,7 +6,7 @@
 // district, window.__god makes the runner unkillable.
 //
 // usage:   node tools/compare.cjs <outDir> <url> [<url> ...]
-//          ONLY=tay,roth  run only some scenarios (title, shop, run, tay, roth, jaffa, powers)     VIEW=desktop  1280x720 instead of a 390x844 phone
+//          ONLY=tay,roth  run only some scenarios (title, shop, run, tay, roth, jaffa, powers, music)     VIEW=desktop  1280x720 instead of a 390x844 phone
 // The original single-file version is served from reference/original at http://orig.test/.
 // Example: npm run dev, then
 //          node tools/compare.cjs out http://orig.test/ http://localhost:5173/ && python3 tools/diff.py out
@@ -112,6 +112,23 @@ async function capture(url, tag, scenario) {
       shots.push(JSON.stringify(r));
     }
     fs.writeFileSync(path.join(outDir, `powers-${tag}.json`), JSON.stringify(results, null, 1));
+  } else if (scenario.name === 'music') {
+    // the soundtrack follows the district: the main theme everywhere, the Jaffa variation in Jaffa, cross-faded both ways
+    // (dev build only: it reads the sound state through window.__game)
+    if (!(await page.evaluate(() => !!(window.__game && window.__game.sound)))) { shots.push('skipped: no test hook'); await browser.close(); return { shots, errors }; }
+    await step(2); await page.keyboard.press('Enter');                                 // the first key press starts the sound
+    await page.waitForFunction(() => window.__game.sound.jaffaReady, null, { timeout: 120000, polling: 250 });
+    const results = [];
+    for (const [name, d, jaffa] of [['tayelet', 0, false], ['rothschild', 1, false], ['jaffa', 2, true], ['tayelet again', 3, false]]) {
+      await page.evaluate(d => { window.__game.G.dist = d * 700 + 60; window.__step(6); }, d);
+      await page.waitForTimeout(4500);                                                  // the cross-fade runs on the audio clock (real time)
+      await page.evaluate(() => window.__step(2));
+      const r = await page.evaluate(() => { const s = window.__game.sound; return { district: s.district, main: +s.mainGain.gain.value.toFixed(2), jaffa: +s.jaffaGain.gain.value.toFixed(2), music: +s.music.gain.value.toFixed(3), ctx: s.ctx.state }; });
+      const ok = r.ctx === 'running' && r.music > 0 && (jaffa ? r.jaffa > 1.0 && r.main < 0.1 : r.main > 0.9 && r.jaffa < 0.1);
+      results.push({ at: name, playing: jaffa ? 'jaffa' : 'main', ...r, result: ok ? 'PASS' : 'FAIL' });
+    }
+    for (const r of results) shots.push(JSON.stringify(r));
+    fs.writeFileSync(path.join(outDir, `music-${tag}.json`), JSON.stringify(results, null, 1));
   } else if (scenario.name === 'title') {
     await step(1); await snap('f001'); await step(120); await snap('f121');
   } else if (scenario.name === 'shop') {
@@ -144,6 +161,7 @@ async function capture(url, tag, scenario) {
     { name: 'roth', d: 1, god: true, frames: 900, every: 300 },
     { name: 'jaffa', d: 2, god: true, frames: 900, every: 300 },
     { name: 'powers' },
+    { name: 'music', god: true },
   ];
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   const report = {};

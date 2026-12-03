@@ -127,6 +127,10 @@ sound files: nothing to download on a phone, nothing third-party to license.
   new section). Sections A, B (the 3+3+2 hook), A again with a harmony line, and C (a flat-seven turn and a run
   back up). Rendered once with `OfflineAudioContext` (off the main thread) after the first tap; the tail is
   cross-faded into the start so it loops without a seam.
+- **Jaffa variation**: in Jaffa the music cross-fades (about 2.5 s) into a Middle Eastern take on the theme: same
+  130 bpm and 28 bars, D Hijaz over D / Gm / Cm, a plucked oud-like lead with trill turns, an oud bass line, a darbuka
+  playing maqsum with a riq jingle. The two loops run in step, so the cross-fade lands on the beat; leaving Jaffa fades
+  back to the main theme.
 - **Effects** in the same style, all rendered in one quick offline pass: coin (climbs a semitone per quick
   pickup, up to an octave), diamond sparkle, jump boing, slide whoosh, landing thud, lane change, hit crunch,
   smash (chilli through an obstacle), shield block, a jingle for each power-up (shield, magnet, chilli),
@@ -145,3 +149,5 @@ sound files: nothing to download on a phone, nothing third-party to license.
 `tools/compare.cjs` plays the same scripted run in several versions (fixed randomness, fake clock, same key presses) and screenshots them; `tools/diff.py` compares the screenshots pixel by pixel. See the header of `tools/compare.cjs` for usage.
 
 The `powers` scenario (dev build only; it uses the `window.__game` test hook) picks up each power-up in a real run and checks it does its own job and nothing else: the Star of David shield absorbs exactly one hit and pulls no coins, the pink leggings pull a coin in from the next lane (and don't save you from a crash), the chilli runs 1.6× as fast and smashes through an obstacle without pulling coins; a run with no power-up is the control. Results are printed as PASS / FAIL per power and saved to `powers-v<n>.json`.
+
+The `music` scenario (dev build only) starts the sound, then takes the run through the Tayelet, Rothschild, Jaffa and back to the Tayelet and checks which track is playing at each stop: the main theme everywhere but Jaffa, the Jaffa variation in Jaffa.

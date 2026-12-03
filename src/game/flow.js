@@ -22,7 +22,6 @@ function reset(){
   resetWorld();
   obstacles.forEach(o => scene.remove(o.mesh)); coins.forEach(c => scene.remove(c));
   obstacles.length = 0; coins.length = 0; resetSpawn(); clearPower(); applyUpgrades();
-  if(owned.has('startShield')){ power.shield = true; updatePowerHud(); }
   G.lane = 1; G.px = 0; G.py = 0; G.vy = 0; G.slideT = 0; G.speed = 15; G.dist = 0; G.coinCount = 0; G.deadT = 0; G.shake = 0;
   [-45, -68, -92].forEach(z => spawnRow(z));
   G.spawnAcc = 0; G.nextGap = 1;

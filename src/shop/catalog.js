@@ -35,7 +35,7 @@ const SHOP = {
     {id:'gold',    name:'Gold Runners',   kind:'sneaker', up:0xf6c445, sole:0x26262c, price:30,  cur:'gem'},
   ],
   powers: [
-    {id:'startShield', name:'Star Shield',  desc:'Every run starts with a shield', kind:'shield', price:25, cur:'gem'},
+    {id:'starOften',   name:'Lucky Star',   desc:'Shield pickups twice as often', kind:'shield', price:25, cur:'gem'},
     {id:'longMagnet',  name:'Long Leggings', desc:'Coin magnet lasts 12s',              kind:'magnet', price:15, cur:'gem'},
     {id:'bigHafuch',   name:'Soref Batachat', desc:'Boost lasts 8s',                kind:'boost',  price:15, cur:'gem'},
     {id:'lucky',       name:'Lucky Finder', desc:'Twice as many diamonds',        kind:'lucky',  price:30, cur:'gem'},
@@ -57,6 +57,12 @@ if(equip.outfit){
   delete equip.outfit;
 }
 for(const c of CATS) if(!SHOP[c].some(x => x.id === equip[c]) || !owned.has(equip[c])) equip[c] = SHOP[c][0].id;
+// the old "every run starts with a shield" upgrade is gone (the shield only comes from a pickup now): take it out of
+// saved games and give back the diamonds it cost
+if(owned.has('startShield')){
+  owned.delete('startShield'); G.gems += 25;
+  try { localStorage.setItem('yalla-owned', JSON.stringify([...owned])); localStorage.setItem('yalla-gems', G.gems); } catch(e){}
+}
 const styleOf = e => ({top: SHOP.top.find(x => x.id === e.top), bottom: SHOP.bottom.find(x => x.id === e.bottom), hair: SHOP.hair.find(x => x.id === e.hair), shoes: SHOP.shoes.find(x => x.id === e.shoes)});
 function saveShop(){ try { localStorage.setItem('yalla-owned', JSON.stringify([...owned])); localStorage.setItem('yalla-equip', JSON.stringify(equip)); } catch(e){} }
 function applyUpgrades(){ G.MAGNET_TIME = owned.has('longMagnet') ? 12 : 8; G.BOOST_TIME = owned.has('bigHafuch') ? 8 : 5; }
