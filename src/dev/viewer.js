@@ -25,6 +25,7 @@ import { joggerLook, cyclistLook, buildPerson } from '../world/models/npc.js';
 import { shirtColors } from '../world/people.js';
 import { makePowerup } from '../pickups/pickups.js';
 import { carriedShield } from '../pickups/shield.js';
+import { jaffaPerson } from '../world/models/jaffanpc.js';
 import { runner as gameRunner, blob as gameBlob } from '../player/player.js';
 gameRunner.outer.visible = false; gameBlob.visible = false;                       // importing the pickups brings in the game's own runner: keep it out of the shots
 
@@ -156,6 +157,14 @@ if (which === 'shield'){
     const sh = carriedShield(rr, scene); sh.update(0.016, 0, true); castShadows(rr.outer);
   }
   SETUPS.shield = { make: [], gap: 0, cam: [0, 1.75, 4.6], look: [0, 1.05, 0] };
+}
+/* Jaffa people: ?model=jnpc (shoppers, ka'ak vendor, fishermen, tourists, the runner for scale); &close=1 nearer */
+if (which === 'jnpc'){
+  const row = [['shopper', 1, 0, 0.3], ['shopper', 2, 1, -0.3], ['vendor', 3, 0, 0.1], ['fisher', 4, 0, 1.2], ['fisher', 5, 0, 1.0], ['tourist', 6, 0, 0.35], ['tourist', 7, 1, -0.2]];
+  row.forEach(([k, sd, v, ry], i) => { const o = jaffaPerson(k, sd, v); o.position.set(C.x - 4.6 + i * 1.45, C.y, C.z - (k === 'fisher' ? 0.8 : 0)); o.rotation.y = ry; scene.add(o); castShadows(o); });
+  const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, { ...RUNNER_BASE }, 1);
+  rr.outer.position.set(C.x + 5.7, C.y, C.z + 0.3); rr.outer.rotation.y = -0.3; scene.add(rr.outer); castShadows(rr.outer);
+  SETUPS.jnpc = q.get('close') ? { make: [], gap: 0, cam: [Number(q.get('x') || 0), 1.6, 3.4], look: [Number(q.get('x') || 0), 1.05, 0], d: 2 } : { make: [], gap: 0, cam: [0.5, 2.2, 8.2], look: [0.5, 1.0, 0], d: 2 };
 }
 /* outfits: ?model=outfits, five shop looks on the new runner */
 if (which === 'outfits'){

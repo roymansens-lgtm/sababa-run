@@ -186,6 +186,41 @@ function swing(p, k){
   p.J.shRx[0].x = -0.5 - k * 0.45; p.J.elR[0].x = -1.1 + k * 0.35; p.aim();
 }
 
+/* Jaffa people (scenery: they never cost a world draw; s is their own seed).
+   shopper: everyday clothes; vendor: a stallholder's apron look; fisher: an older man in a cap, polo, rolled jeans
+   and dark boots; tourist: sun hat (kova tembel), sunglasses, tee and shorts, sneakers with socks */
+function jaffaLook(kind, s){
+  const r = seeded(9001 + s * 37), fem = kind === 'fisher' || kind === 'vendor' ? false : r() < 0.5;
+  const skin = kind === 'tourist' ? at([0xf0d2b6, 0xe8c1a0, 0xd9a07a, 0xc98a5e], r) : at(SKINS, r);
+  let hair = hairFor(r, fem);
+  const SHIRTS = [0xfbf5ea, 0x8fb8d8, 0xe8d8a8, 0x2aa6c4, 0xd86a5a, 0xf3a33a, 0x5f7a52, 0xc96a8a];
+  let top = { kind: fem ? at(['tee', 'tank', 'tee'], r) : at(['tee', 'polo', 'tee'], r), color: at(SHIRTS, r) };
+  const bcol = at([0x2a3550, 0x7fa6d6, 0xd8c8a8, 0x3a3f47, 0x6b7a4a, 0xe8e2d6], r);
+  let bottom = r() < 0.5 ? { kind: 'jeans', color: bcol, band: mix(bcol, 0x000000, 0.2) } : { kind: fem ? 'capri' : 'shorts', color: bcol, band: mix(bcol, 0x000000, 0.2) };
+  let shoes = { kind: 'sandal', up: at([0x4a2f22, 0x8a6a4c, 0x26262c], r), sole: 0x2e1d15 };
+  let extra = { glasses: r() < 0.3 };
+  if (kind === 'fisher'){
+    const grey = at([0xd8d8d8, 0xbfbfbf, 0x8a8580, 0x3a271c], r);
+    hair = { kind: 'cap', color: grey, cap: mix(grey, 0x000000, 0.12), capColor: at([0x2a3550, 0x5f6a52, 0xe8dcc0], r), tie: 0x2a3550 };
+    top = { kind: 'polo', color: at([0x8fb8d8, 0xe8d8a8, 0x5f7a52, 0xd86a5a, 0xfbf5ea], r) };
+    bottom = { kind: 'jeans', color: 0x3a4a6a, band: 0x2a3550 };
+    shoes = { kind: 'sneaker', up: 0x2a2f2a, sole: 0x1e1e22 };                 // rubber boots, near enough
+    extra = { glasses: false, beard: at(['short', 'stubble', 'short'], r), beardColor: mix(grey, 0x8a8580, 0.3) };
+  } else if (kind === 'tourist'){
+    hair = { ...hair, kind: 'tembel', capColor: at([0xf1ead8, 0xe8dcc0, 0xfbf5ea], r), cap: mix(hair.color, 0x000000, 0.12) };
+    top = { kind: 'tee', color: at([0xfbf5ea, 0x2aa6c4, 0xff7aa8, 0xf6c445, 0x9be22d], r) };
+    bottom = { kind: 'shorts', color: at([0xd8c8a8, 0x6b7a4a, 0x7fa6d6], r), band: 0x5a5048 };
+    shoes = { kind: 'sneaker', up: 0xfbf5ea, sole: 0xdddddd, socks: 0xfbf5ea };
+    extra = { glasses: true };
+  } else if (kind === 'vendor'){
+    top = { kind: 'tee', color: at([0xfbf5ea, 0xe8d8a8], r) };
+    bottom = { kind: 'jeans', color: 0x2a3550, band: 0x1e2540 };
+  }
+  const face = faceFor(r, fem, hair, extra);
+  if (extra.beard){ face.beard = extra.beard; face.beardColor = extra.beardColor; }
+  return { skin, hair, face, top, bottom, shoes };
+}
+
 function buildPerson(look){
   const p = buildVoxelRunner();
   p.applyStyle(look);
@@ -193,4 +228,4 @@ function buildPerson(look){
   return p;
 }
 
-export { POSES, posed, holdPaddle, paddleSpot, swing, joggerLook, cyclistLook, courierLook, beachLook, elderLook, draws, bakePerson, buildPerson, SKINS };
+export { jaffaLook, POSES, posed, holdPaddle, paddleSpot, swing, joggerLook, cyclistLook, courierLook, beachLook, elderLook, draws, bakePerson, buildPerson, SKINS };
