@@ -628,3 +628,12 @@ img.vox-icon.lit{filter:none}
 #muteBtn.off .snd-off{display:block}
 /* the hidden shop must never catch taps (its bubbles sit over the HUD's right-hand buttons) */
 .shop.hide, .shop.hide *{pointer-events:none!important}
+/* game over: the rank and NEW BEST! are plain outlined text on one line (no boxes); the score is sized to fit
+   the screen width by flow.js (fitScore), with a margin on every phone */
+.go .rank, .go .new, .go-scene .new{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;transform:none!important;white-space:nowrap;font-size:clamp(12px,4vw,17px)!important;letter-spacing:.06em;
+  text-shadow:var(--px-o2),0 3px 0 rgba(0,0,0,.25)!important}
+.go .rank{color:#fff!important}
+.go .new{color:#ffd84d!important}
+.go-badges{justify-content:center;flex-wrap:wrap;gap:6px 18px!important}
+#oScore{display:block;max-width:calc(100vw - 48px);white-space:nowrap;text-align:center}

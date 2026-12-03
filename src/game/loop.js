@@ -11,7 +11,7 @@ import { G, GRAV } from './state.js';
 import { updateSound, sfx } from '../sound.js';
 import { $, showBanner, showToast } from '../ui/dom.js';
 import { owned } from '../shop/catalog.js';
-import { runner, blob, shieldBubble } from '../player/player.js';
+import { runner, blob, heldShield } from '../player/player.js';
 import { runnerPose, applyPose } from '../player/runner.js';
 import { PODIUM_TOP } from '../ui/shop-ui.js';
 import { obstacles, SPAWN_Z, spawnRow } from '../obstacles/spawn.js';
@@ -70,7 +70,7 @@ function frame(now){
         const hit = o.kind === 'block' || (o.kind === 'low' && G.py < o.h) || (o.kind === 'high' && !sliding);
         if(hit){
           if(power.boostT > 0 || power.graceT > 0){ scene.remove(o.mesh); obstacles.splice(i,1); sfx('smash'); G.shake = 0.15; continue; }
-          if(power.shield){ power.shield = false; power.graceT = 1.2; scene.remove(o.mesh); obstacles.splice(i,1); sfx('shieldHit'); G.shake = 0.25; updatePowerHud(); continue; }
+          if(power.shield){ power.shield = false; power.graceT = 1.2; heldShield.shatter(); scene.remove(o.mesh); obstacles.splice(i,1); sfx('shieldHit'); G.shake = 0.25; updatePowerHud(); continue; }
           die();
         }
       }
@@ -111,9 +111,7 @@ function frame(now){
     power.magnetT = Math.max(0, power.magnetT - dt); power.boostT = Math.max(0, power.boostT - dt); power.graceT = Math.max(0, power.graceT - dt);
     updatePowerHud();
   }
-  shieldBubble.visible = power.shield || power.graceT > 0;
-  shieldBubble.material.opacity = power.graceT > 0 ? 0.12 + Math.abs(Math.sin(clock*20))*0.2 : 0.22;
-  shieldBubble.scale.setScalar(1 + Math.sin(clock*5)*0.04);
+  heldShield.update(dt, clock, power.shield && G.state !== 'shop');
 
   /* runner pose */
   let rs = 'run';

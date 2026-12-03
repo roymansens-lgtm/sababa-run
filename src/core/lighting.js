@@ -133,6 +133,9 @@ if (quality === 'high') {
   aoPass = new GTAOPass(scene, camera, 1, 1);
   aoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 12, distanceFallOff: 1.0 });
   aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+  // glows and other see-through effects (userData.noAO) stay out of the AO depth/normal pass, or they would cast dark halos
+  const hideForAO = aoPass.overrideVisibility.bind(aoPass);
+  aoPass.overrideVisibility = function(){ hideForAO(); this.scene.traverse(o => { if (o.userData.noAO) o.visible = false; }); };
   composer.addPass(aoPass);
 }
 const gradePass = new ShaderPass(GradeShader);

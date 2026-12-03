@@ -35,6 +35,19 @@ function start(){
   ['title','over','paused'].forEach(id => $(id).classList.add('hide'));
   $('hud').classList.add('on');
 }
+/* the big score on the game-over screen: as large as the design allows, but never wider than the screen minus a
+   24 px margin each side (Press Start 2P is monospaced: every digit is 1 em wide, plus the outline) */
+function fitScore(){
+  const el = $('oScore'), n = Math.max(3, el.textContent.length);
+  el.style.setProperty('font-size', Math.floor(Math.min(124, (innerWidth - 48) / (n + 0.15))) + 'px', 'important');
+  // the three result tiles: shrink a long number to fit its tile
+  for (const b of document.querySelectorAll('.go .tile b')){
+    b.style.removeProperty('font-size');
+    const base = parseFloat(getComputedStyle(b).fontSize), w = b.parentElement.clientWidth - 12, need = b.textContent.length + 0.2;
+    if (base * need > w) b.style.setProperty('font-size', Math.floor(w / need) + 'px', 'important');
+  }
+}
+addEventListener('resize', () => { if(!$('over').classList.contains('hide')) fitScore(); });
 function die(){
   G.state = 'dead'; G.deadT = 0; G.shake = 0.5; sfx('hit'); setTimeout(() => sfx('gameover'), 450);
   const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .7;
@@ -49,7 +62,7 @@ function die(){
   setTimeout(() => {
     $('oScore').textContent = s; $('oCoins').textContent = G.coinCount; $('oBest').textContent = G.best;
     $('newBest').textContent = isBest && s > 0 ? 'NEW BEST!' : '';
-    $('over').classList.remove('hide'); $('hud').classList.remove('on');
+    $('over').classList.remove('hide'); $('hud').classList.remove('on'); fitScore();
   }, 1000);
 }
 function setPause(p){

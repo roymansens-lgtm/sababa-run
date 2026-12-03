@@ -24,6 +24,7 @@ import { sceneAnims } from '../world/anims.js';
 import { joggerLook, cyclistLook, buildPerson } from '../world/models/npc.js';
 import { shirtColors } from '../world/people.js';
 import { makePowerup } from '../pickups/pickups.js';
+import { carriedShield } from '../pickups/shield.js';
 import { runner as gameRunner, blob as gameBlob } from '../player/player.js';
 gameRunner.outer.visible = false; gameBlob.visible = false;                       // importing the pickups brings in the game's own runner: keep it out of the shots
 
@@ -143,6 +144,18 @@ if (which === 'jstall'){
   const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, { ...RUNNER_BASE }, 1);
   rr.outer.position.set(C.x + (vs.length === 1 ? 1.9 : 4.9), C.y, C.z + 1.0); rr.outer.rotation.y = -0.4; scene.add(rr.outer); castShadows(rr.outer);
   SETUPS.jstall = vs.length === 1 ? { make: [], gap: 0, cam: [0.8, 2.0, 5.0], look: [0.3, 1.2, 0], d: 2 } : { make: [], gap: 0, cam: [0.8, 2.6, 9.0], look: [0.8, 1.2, 0], d: 2 };
+}
+/* shield: ?model=shield, the Star of David shield pickup, and the runner carrying it (from behind, as the game camera
+   sees him, and from the front); &t= poses the run cycle */
+if (which === 'shield'){
+  const t = Number(q.get('t') ?? 1.1);
+  const p = makePowerup('shield'); p.mesh.position.set(C.x - 2.3, C.y, C.z); p.icon.position.y = 1.15; scene.add(p.mesh); castShadows(p.mesh);
+  for (const [x, ry] of [[-0.2, Math.PI], [1.7, 0.5]]){
+    const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, runnerPose('run', t, 0), 1);
+    rr.outer.position.set(C.x + x, C.y, C.z); rr.outer.rotation.y = ry; scene.add(rr.outer);
+    const sh = carriedShield(rr, scene); sh.update(0.016, 0, true); castShadows(rr.outer);
+  }
+  SETUPS.shield = { make: [], gap: 0, cam: [0, 1.75, 4.6], look: [0, 1.05, 0] };
 }
 /* outfits: ?model=outfits, five shop looks on the new runner */
 if (which === 'outfits'){
