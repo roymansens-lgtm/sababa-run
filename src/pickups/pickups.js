@@ -71,7 +71,7 @@ function makePowerup(type){
   }
   return {mesh:g, type, icon, ring};
 }
-const POWER_INFO = {shield:{name:"DAVID'S MAGNET!", he:''}, magnet:{name:'LEGGINGS MAGNET!', he:''}, boost:{name:'CHILLI BOOST!', he:''}, gem:{name:'DIAMOND!', he:''}};
+const POWER_INFO = {shield:{name:'STAR SHIELD!', he:''}, magnet:{name:'LEGGINGS MAGNET!', he:''}, boost:{name:'CHILLI BOOST!', he:''}, gem:{name:'DIAMOND!', he:''}};
 function clearPower(){ gemObjs.forEach(g => scene.remove(g)); gemObjs.length = 0; G.gemsRun = 0; if(document.getElementById('gemsHud')) $('gemsHud').textContent = G.gems; power.shield = false; power.magnetT = 0; power.boostT = 0; power.graceT = 0; G.meter = 0; pickups.forEach(q => scene.remove(q.mesh)); pickups.length = 0; updatePowerHud(); }
 const METER_COINS = 40;
 function grantPower(type){

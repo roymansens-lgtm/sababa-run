@@ -35,8 +35,8 @@ const SHOP = {
     {id:'gold',    name:'Gold Runners',   kind:'sneaker', up:0xf6c445, sole:0x26262c, price:30,  cur:'gem'},
   ],
   powers: [
-    {id:'startShield', name:"David's Magnet", desc:'Every run starts protected', kind:'shield', price:25, cur:'gem'},
-    {id:'longMagnet',  name:'Long Magnet',  desc:'Magnet lasts 12s',              kind:'magnet', price:15, cur:'gem'},
+    {id:'startShield', name:'Star Shield',  desc:'Every run starts with a shield', kind:'shield', price:25, cur:'gem'},
+    {id:'longMagnet',  name:'Long Leggings', desc:'Coin magnet lasts 12s',              kind:'magnet', price:15, cur:'gem'},
     {id:'bigHafuch',   name:'Hot Chilli',   desc:'Boost lasts 8s',                kind:'boost',  price:15, cur:'gem'},
     {id:'lucky',       name:'Lucky Finder', desc:'Twice as many diamonds',        kind:'lucky',  price:30, cur:'gem'},
     {id:'double',      name:'Double Coins', desc:'Every coin counts twice',       kind:'double', price:40, cur:'gem'},

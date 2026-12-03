@@ -118,3 +118,5 @@ then the mouth rows.
 ## Regression check
 
 `tools/compare.cjs` plays the same scripted run in several versions (fixed randomness, fake clock, same key presses) and screenshots them; `tools/diff.py` compares the screenshots pixel by pixel. See the header of `tools/compare.cjs` for usage.
+
+The `powers` scenario (dev build only; it uses the `window.__game` test hook) picks up each power-up in a real run and checks it does its own job and nothing else: the Star of David shield absorbs exactly one hit and pulls no coins, the pink leggings pull a coin in from the next lane (and don't save you from a crash), the chilli runs 1.6× as fast and smashes through an obstacle without pulling coins; a run with no power-up is the control. Results are printed as PASS / FAIL per power and saved to `powers-v<n>.json`.

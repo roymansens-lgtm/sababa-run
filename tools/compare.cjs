@@ -6,7 +6,7 @@
 // district, window.__god makes the runner unkillable.
 //
 // usage:   node tools/compare.cjs <outDir> <url> [<url> ...]
-//          ONLY=tay,roth  run only some scenarios     VIEW=desktop  1280x720 instead of a 390x844 phone
+//          ONLY=tay,roth  run only some scenarios (title, shop, run, tay, roth, jaffa, powers)     VIEW=desktop  1280x720 instead of a 390x844 phone
 // The original single-file version is served from reference/original at http://orig.test/.
 // Example: npm run dev, then
 //          node tools/compare.cjs out http://orig.test/ http://localhost:5173/ && python3 tools/diff.py out
@@ -70,7 +70,49 @@ async function capture(url, tag, scenario) {
   const snap = async name => { const f = path.join(outDir, `${scenario.name}-${name}-${tag}.png`); await page.screenshot({ path: f }); shots.push(f); };
   const step = n => page.evaluate(n => window.__step(n), n);
 
-  if (scenario.name === 'title') {
+  if (scenario.name === 'powers') {
+    // picks up each power-up in a real run and checks it does its own job and nothing else (needs the dev
+    // build's window.__game test hook; versions without it, like the original, are skipped)
+    if (!(await page.evaluate(() => !!window.__game))) { shots.push('skipped: no test hook'); await browser.close(); return { shots, errors }; }
+    const results = [];
+    for (const type of ['shield', 'magnet', 'boost', 'none']) {
+      await step(2); await page.keyboard.press('Enter'); await step(30);
+      results.push(await page.evaluate(type => {
+        const g = window.__game, G = g.G, lane = G.lane, X = g.LANES[lane], other = g.LANES[lane < 2 ? lane + 1 : lane - 1];
+        const clear = () => { for (const a of [g.obstacles, g.pickups]) { a.forEach(o => g.scene.remove(o.mesh)); a.length = 0; } g.coins.forEach(c => g.scene.remove(c)); g.coins.length = 0; G.meter = 0; G.spawnAcc = -1e9; };
+        clear(); Object.assign(g.power, { shield: false, magnetT: 0, boostT: 0, graceT: 0 });
+        // 1. pick it up: a power-up straight ahead in the runner's lane
+        if (type !== 'none') { const q = g.makePowerup(type); q.mesh.position.set(X, 0, -4); g.scene.add(q.mesh); g.pickups.push(q); for (let i = 0; i < 120 && g.pickups.includes(q); i++) window.__step(1); }
+        const got = { shield: g.power.shield, magnet: g.power.magnetT > 0, boost: g.power.boostT > 0 };
+        // 2. a coin one lane over: only the magnet may pull it in
+        const c = g.makeCoin(); c.position.set(other, 1.05, -9); g.scene.add(c); g.coins.push(c);
+        const n0 = G.coinCount, d0 = G.dist; window.__step(30);
+        const pulled = G.coinCount > n0 || Math.abs(c.position.x - other) > 0.05;
+        // 3. speed: the chilli runs 1.6x as fast
+        const speed = (G.dist - d0) / (0.5 * G.speed);
+        // 4. a block obstacle in the runner's lane: the shield absorbs it once, the chilli smashes it, otherwise you crash
+        const o = g.factories.makeKioskObstacle(); o.mesh.position.set(X, 0, -8); g.scene.add(o.mesh); g.obstacles.push(o);
+        for (let i = 0; i < 90 && G.state === 'run' && g.obstacles.includes(o); i++) window.__step(1);
+        return { type, got, pulled, speed: +speed.toFixed(2), survived: G.state === 'run', obstacleGone: !g.obstacles.includes(o), shieldLeft: g.power.shield };
+      }, type));
+      await page.waitForTimeout(1200); await step(5);
+    }
+    const expect = { shield: { got: 'shield', pulled: false, speed: 1, survived: true, shieldLeft: false },
+                     magnet: { got: 'magnet', pulled: true, speed: 1, survived: false },
+                     boost:  { got: 'boost', pulled: false, speed: 1.6, survived: true },
+                     none:   { got: null, pulled: false, speed: 1, survived: false } };
+    for (const r of results) {
+      const e = expect[r.type], gotOnly = Object.keys(r.got).filter(k => r.got[k]), fails = [];
+      if (JSON.stringify(gotOnly) !== JSON.stringify(e.got ? [e.got] : [])) fails.push(`active powers ${gotOnly.join('+') || 'none'}`);
+      if (r.pulled !== e.pulled) fails.push(r.pulled ? 'pulled a coin from the next lane' : 'did not pull the coin in');
+      if (Math.abs(r.speed - e.speed) > 0.08) fails.push(`speed x${r.speed}, expected x${e.speed}`);
+      if (r.survived !== e.survived) fails.push(r.survived ? 'survived a block it should crash into' : 'crashed');
+      if (e.shieldLeft === false && r.shieldLeft) fails.push('shield not used up');
+      r.result = fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS';
+      shots.push(JSON.stringify(r));
+    }
+    fs.writeFileSync(path.join(outDir, `powers-${tag}.json`), JSON.stringify(results, null, 1));
+  } else if (scenario.name === 'title') {
     await step(1); await snap('f001'); await step(120); await snap('f121');
   } else if (scenario.name === 'shop') {
     await step(2); await page.click('#shopBtn'); await step(90); await snap('open');
@@ -101,6 +143,7 @@ async function capture(url, tag, scenario) {
     { name: 'tay', d: 0, god: true, frames: 600, every: 200 },
     { name: 'roth', d: 1, god: true, frames: 900, every: 300 },
     { name: 'jaffa', d: 2, god: true, frames: 900, every: 300 },
+    { name: 'powers' },
   ];
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   const report = {};
