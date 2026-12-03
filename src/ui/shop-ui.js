@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { scene } from '../core/scene.js';
 import { canvasTex } from '../core/helpers.js';
 import { G } from '../game/state.js';
-import { audio, beep } from '../audio.js';
+import { audio } from '../audio.js';
+import { sfx } from '../sound.js';
 import { $ } from './dom.js';
 import { SHOP, owned, equip, styleOf, saveShop, applyUpgrades } from '../shop/catalog.js';
 import { runner } from '../player/player.js';
@@ -58,20 +59,20 @@ $('shopItems').addEventListener('click', e => {
   const it = SHOP[shopTab].find(x => x.id === btn.dataset.id); if(!it) return;
   const isPower = shopTab === 'powers';
   if(owned.has(it.id)){
-    if(!isPower){ equip[shopTab] = it.id; saveShop(); runner.applyStyle(styleOf(equip)); beep(520, 780, .12, 'square', .05); renderShop(); }
+    if(!isPower){ equip[shopTab] = it.id; saveShop(); runner.applyStyle(styleOf(equip)); renderShop(); }
     return;
   }
   const wallet = it.cur === 'gem' ? G.gems : G.bank;
   if(wallet < it.price){
     const card = btn.closest('.item'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-    btn.innerHTML = 'NEED ' + (it.cur === 'gem' ? '<span class="gem sm"></span>' : '<span class="coin sm"></span>') + (it.price - wallet); btn.classList.add('no'); beep(200, 120, .2, 'square', .05);
+    btn.innerHTML = 'NEED ' + (it.cur === 'gem' ? '<span class="gem sm"></span>' : '<span class="coin sm"></span>') + (it.price - wallet); btn.classList.add('no'); sfx('nope');
     setTimeout(renderShop, 1100); return;
   }
   if(it.cur === 'gem') G.gems -= it.price; else G.bank -= it.price;
   owned.add(it.id); try { localStorage.setItem('yalla-bank', G.bank); localStorage.setItem('yalla-gems', G.gems); } catch(err){}
   if(!isPower) equip[shopTab] = it.id;
   saveShop(); runner.applyStyle(styleOf(equip)); applyUpgrades();
-  beep(660, 990, .12, 'square', .06); setTimeout(() => beep(990, 1320, .16, 'square', .06), 110);
+  sfx('buy');
   renderShop();
 });
 document.querySelectorAll('.tab, .bub').forEach(t => t.onclick = () => { shopTab = t.dataset.tab; renderShop(); });

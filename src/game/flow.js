@@ -3,7 +3,8 @@ import { movers, world, applyDistrict } from '../world/chunks.js';
 import { traffic, applyTraffic } from '../world/traffic.js';
 import { clearGate } from '../world/gate.js';
 import { G } from './state.js';
-import { audio, thud } from '../audio.js';
+import { audio } from '../audio.js';
+import { sfx } from '../sound.js';
 import { $ } from '../ui/dom.js';
 import { owned } from '../shop/catalog.js';
 import { obstacles, spawnRow, resetSpawn } from '../obstacles/spawn.js';
@@ -35,7 +36,7 @@ function start(){
   $('hud').classList.add('on');
 }
 function die(){
-  G.state = 'dead'; G.deadT = 0; G.shake = 0.5; thud();
+  G.state = 'dead'; G.deadT = 0; G.shake = 0.5; sfx('hit'); setTimeout(() => sfx('gameover'), 450);
   const f = $('flash'); f.style.transition = 'none'; f.style.opacity = .7;
   requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
   const s = Math.floor(G.dist), isBest = s > G.best;

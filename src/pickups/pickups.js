@@ -4,7 +4,7 @@ import { VOX_KEEP } from '../core/voxelize.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { M, box, put, grp, canvasTex } from '../core/helpers.js';
 import { G } from '../game/state.js';
-import { beep } from '../audio.js';
+import { sfx } from '../sound.js';
 import { $, showBanner } from '../ui/dom.js';
 import { styleOf, equip } from '../shop/catalog.js';
 import { runner } from '../player/player.js';
@@ -77,11 +77,12 @@ const METER_COINS = 40;
 function grantPower(type){
   if(type === 'shield') power.shield = true; else if(type === 'magnet') power.magnetT = G.MAGNET_TIME; else power.boostT = G.BOOST_TIME;
   showBanner('POWER-UP', POWER_INFO[type].name, POWER_INFO[type].he);
+  sfx(type === 'boost' ? 'chilli' : type);                    // each power its own jingle
 }
 function meterAdd(n){
   if(power.boostT > 0 || power.magnetT > 0) return;
   G.meter = Math.min(1, G.meter + n / METER_COINS);
-  if(G.meter >= 1){ G.meter = 0; const opts = ['magnet','boost']; if(!power.shield) opts.push('shield'); grantPower(opts[Math.floor(Math.random()*opts.length)]); beep(660, 1320, .25, 'square', .07); }
+  if(G.meter >= 1){ G.meter = 0; const opts = ['magnet','boost']; if(!power.shield) opts.push('shield'); grantPower(opts[Math.floor(Math.random()*opts.length)]); }
 }
 const MAGNET_LOOK = {top:{kind:'crop', color:0xff2e93}, bottom:{kind:'shorts', color:0xff2e93, band:0xc41f72}, hair:{kind:'long', color:0xf2d36b, cap:0xd4b04e}};
 runner.warm({...styleOf(equip), ...MAGNET_LOOK});

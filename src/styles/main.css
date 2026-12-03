@@ -621,3 +621,10 @@ img.vox-icon.lit{filter:none}
 .btn.big.loading .play-ic{display:none}
 .btn.big.loading{font-size:0}
 .btn.big.loading::before{content:'LOADING';font-size:22px;letter-spacing:.04em}
+
+/* HUD sound button (next to pause): speaker / crossed-out speaker */
+#muteBtn .snd-off{display:none}
+#muteBtn.off .snd-on{display:none}
+#muteBtn.off .snd-off{display:block}
+/* the hidden shop must never catch taps (its bubbles sit over the HUD's right-hand buttons) */
+.shop.hide, .shop.hide *{pointer-events:none!important}

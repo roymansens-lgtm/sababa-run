@@ -19,6 +19,7 @@ import './player/player.js';
 import './ui/shop-ui.js';
 import './game/input.js';
 import { startLoop } from './game/loop.js';
+import './sound.js';
 import { warmup } from './core/warmup.js';
 import { $ } from './ui/dom.js';
 import { scene } from './core/scene.js';

@@ -1,18 +1,19 @@
 import { renderer } from '../core/scene.js';
 import { G, JUMP_V } from './state.js';
-import { audio, beep } from '../audio.js';
+import { audio } from '../audio.js';
+import { setSound, onSoundChange, sfx } from '../sound.js';
 import { $ } from '../ui/dom.js';
 import { start, setPause, showMenu } from './flow.js';
 
 /* ================= input ================= */
 function act(a){
   if(G.state !== 'run') return;
-  if(a === 'left' && G.lane > 0){ G.lane--; beep(420, 520, .06, 'triangle', .04); }
-  if(a === 'right' && G.lane < 2){ G.lane++; beep(420, 520, .06, 'triangle', .04); }
-  if(a === 'up' && G.py <= 0.001){ G.vy = JUMP_V; G.slideT = 0; beep(300, 700, .16, 'triangle', .08); }
+  if(a === 'left' && G.lane > 0){ G.lane--; sfx('lane'); }
+  if(a === 'right' && G.lane < 2){ G.lane++; sfx('lane'); }
+  if(a === 'up' && G.py <= 0.001){ G.vy = JUMP_V; G.slideT = 0; sfx('jump'); }
   if(a === 'down'){
-    if(G.py > 0.001){ G.vy = -22; G.slideT = 0.75; }
-    else if(G.slideT <= 0){ G.slideT = 0.75; beep(500, 200, .14, 'sawtooth', .035); }
+    if(G.py > 0.001){ G.vy = -22; G.slideT = 0.75; sfx('slide'); }
+    else if(G.slideT <= 0){ G.slideT = 0.75; sfx('slide'); }
   }
 }
 addEventListener('keydown', e => {
@@ -38,5 +39,12 @@ addEventListener('pointercancel', () => { tracking = false; });
 $('startBtn').onclick = start; $('againBtn').onclick = start;
 $('menuBtn').onclick = showMenu; $('menuBtn2').onclick = showMenu;
 $('pauseBtn').onclick = () => setPause(true); $('resumeBtn').onclick = () => setPause(false);
-$('soundBtn').onclick = () => { audio.soundOn = !audio.soundOn; $('soundBtn').classList.toggle('off', !audio.soundOn); $('soundBtn').setAttribute('aria-pressed', audio.soundOn); $('soundLbl').textContent = audio.soundOn ? 'SOUND ON' : 'SOUND OFF'; };
+// sound on/off: the pause screen's toggle and the HUD speaker button, kept in step; the choice is saved
+$('soundBtn').onclick = () => setSound(!audio.soundOn);
+$('muteBtn').onclick = e => { e.stopPropagation(); setSound(!audio.soundOn); };
+$('muteBtn').addEventListener('pointerdown', e => e.stopPropagation());
+onSoundChange(on => {
+  $('soundBtn').classList.toggle('off', !on); $('soundBtn').setAttribute('aria-pressed', on); $('soundLbl').textContent = on ? 'SOUND ON' : 'SOUND OFF';
+  $('muteBtn').classList.toggle('off', !on); $('muteBtn').setAttribute('aria-pressed', on); $('muteBtn').setAttribute('aria-label', on ? 'Mute sound' : 'Turn sound on');
+});
 document.addEventListener('visibilitychange', () => { if(document.hidden) setPause(true); });

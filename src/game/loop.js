@@ -8,7 +8,7 @@ import { sceneAnims } from '../world/anims.js';
 import { traffic, applyTraffic } from '../world/traffic.js';
 import { updateGate, maybeSpawnGate } from '../world/gate.js';
 import { G, GRAV } from './state.js';
-import { beep } from '../audio.js';
+import { updateSound, sfx } from '../sound.js';
 import { $, showBanner, showToast } from '../ui/dom.js';
 import { owned } from '../shop/catalog.js';
 import { runner, blob, shieldBubble } from '../player/player.js';
@@ -28,7 +28,7 @@ let clock = 0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now; clock += dt;
-  if(G.state === 'pause'){ render(); return; }
+  if(G.state === 'pause'){ updateSound(districtAt(world.dist), G.state); render(); return; }
 
   const sp = G.state === 'shop' ? 0 : G.state === 'title' ? 7 : G.state === 'run' ? G.speed * (power.boostT > 0 ? 1.6 : 1) : Math.max(0, G.speed * (1 - G.deadT*3));
   const d = sp * dt;
@@ -54,7 +54,7 @@ function frame(now){
     if(G.spawnAcc >= G.nextGap){ G.spawnAcc = 0; G.nextGap = 18 + rnd()*9 + G.speed*0.14; spawnRow(SPAWN_Z); }
     G.px = lerp(G.px, LANES[G.lane], Math.min(1, dt*14));
     G.vy += GRAV * dt; G.py += G.vy * dt;
-    if(G.py <= 0){ G.py = 0; G.vy = 0; }
+    if(G.py <= 0){ if(G.vy < -3) sfx('land'); G.py = 0; G.vy = 0; }
     if(G.slideT > 0 && G.py <= 0) G.slideT -= dt;
   }
   const sliding = G.slideT > 0 && G.py <= 0.05;
@@ -69,8 +69,8 @@ function frame(now){
       if(Math.abs(o.mesh.position.x - G.px) < 1.15 && z - o.len/2 < 0.35 && z + o.len/2 > -0.35){
         const hit = o.kind === 'block' || (o.kind === 'low' && G.py < o.h) || (o.kind === 'high' && !sliding);
         if(hit){
-          if(power.boostT > 0 || power.graceT > 0){ scene.remove(o.mesh); obstacles.splice(i,1); beep(220, 90, .15, 'square', .06); G.shake = 0.15; continue; }
-          if(power.shield){ power.shield = false; power.graceT = 1.2; scene.remove(o.mesh); obstacles.splice(i,1); beep(700, 300, .25, 'square', .07); G.shake = 0.25; updatePowerHud(); continue; }
+          if(power.boostT > 0 || power.graceT > 0){ scene.remove(o.mesh); obstacles.splice(i,1); sfx('smash'); G.shake = 0.15; continue; }
+          if(power.shield){ power.shield = false; power.graceT = 1.2; scene.remove(o.mesh); obstacles.splice(i,1); sfx('shieldHit'); G.shake = 0.25; updatePowerHud(); continue; }
           die();
         }
       }
@@ -84,7 +84,7 @@ function frame(now){
     if(gm.position.z > 10){ scene.remove(gm); gemObjs.splice(i,1); continue; }
     if(G.state === 'run' && Math.abs(gm.position.x - G.px) < 0.95 && Math.abs(gm.position.z) < 0.9 && Math.abs(gm.position.y - (G.py + 0.9)) < 1.4){
       scene.remove(gm); gemObjs.splice(i,1); G.gemsRun++; $('gemsHud').textContent = G.gems + G.gemsRun;
-      showBanner('RARE FIND', 'DIAMOND!', ''); beep(880, 1760, .3, 'triangle', .08);
+      showBanner('RARE FIND', 'DIAMOND!', ''); sfx('diamond');
     }
   }
   for(let i=coins.length-1;i>=0;i--){
@@ -95,7 +95,7 @@ function frame(now){
     if(c.position.z > 10){ scene.remove(c); coins.splice(i,1); continue; }
     if(G.state === 'run' && Math.abs(c.position.x - G.px) < 0.9 && Math.abs(c.position.z) < 0.8 && Math.abs(c.position.y - (G.py+0.9)) < 1.3){
       scene.remove(c); coins.splice(i,1); G.coinCount += owned.has('double') ? 2 : 1;
-      $('coins').textContent = G.coinCount; meterAdd(1); beep(988, 1480, .09, 'square', .045);
+      $('coins').textContent = G.coinCount; meterAdd(1); sfx('coin');
     }
   }
 
@@ -105,7 +105,6 @@ function frame(now){
     if(G.state === 'run' && Math.abs(q.mesh.position.x - G.px) < 1.0 && Math.abs(q.mesh.position.z) < 0.9 && G.py < 2.4){
       scene.remove(q.mesh); pickups.splice(i,1);
       grantPower(q.type);
-      beep(660, 1320, .25, 'square', .07);
     }
   }
   if(G.state === 'run'){
@@ -158,6 +157,7 @@ function frame(now){
   tagDynamic(obstacles, districtOfZ); tagDynamic(coins, districtOfZ); tagDynamic(gemObjs, districtOfZ); tagDynamic(pickups, districtOfZ);
   if(curD !== runnerD){ runnerD = curD; castShadows(runner.outer, curD === 0 || curD === 2); }   // the low Jaffa sun gives the runner a long shadow too
   if(G.state === 'run' && curD !== G.lastD){ G.lastD = curD; showToast(curD); }
+  updateSound(curD, G.state);
 
   if(window.__loading) return;   // the cover hides the view while loading: leave the CPU/GPU to the warm-up
   render();
