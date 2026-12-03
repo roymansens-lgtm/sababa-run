@@ -22,7 +22,7 @@ const GLASS = 0x2b3440, GLASS_HI = 0x51606e, DOOR = [0x7a5034, 0x6a4530], IRON =
 const BOUG = [0xd8398a, 0xe4519c, 0xbf2f76], LEAF = [0x3f7d3c, 0x4a8a44];
 const h3 = (x, y, z) => { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
 
-function buildJaffaHouse(w, d, h, side, look, flip = false){
+function buildJaffaHouse(w, d, h, side, look, flip = false, lite = false){   // lite: far-off houses skip the full near model
   const S = 0.2, m = new VoxelModel(S), L = STONE[look % 4], SH = SHUT[look % 4];
   const W = Math.round(w / S), D = Math.round(d / S), FH = 18, floors = Math.max(2, Math.floor(h / 3.6)), H = floors * FH;
   const hw = Math.floor(W / 2), hd = Math.floor(D / 2);
@@ -146,18 +146,19 @@ function buildJaffaHouse(w, d, h, side, look, flip = false){
   }
   // bougainvillea spilling down the street facade from the roof
   if (h3(seed, 3, 4) < 0.55){
-    const zc = z0 + Math.floor(h3(seed, 5, 6) * nb) * BAY + 4, spread = 6 + Math.floor(h3(seed, 7, 8) * 6);
+    const zc = z0 + Math.floor(h3(seed, 5, 6) * nb) * BAY + 4, spread = 3 + Math.floor(h3(seed, 7, 8) * 4);   // a modest spray, not a curtain
     for (let z = zc - spread; z <= zc + spread; z++){
-      const drop = Math.round((1 - Math.abs(z - zc) / (spread + 1)) * (FH * 1.2) * (0.6 + h3(z, 1, seed) * 0.5));
+      const drop = Math.round((1 - Math.abs(z - zc) / (spread + 1)) * (FH * 0.8) * (0.5 + h3(z, 1, seed) * 0.5));
       for (let y = H + 2; y >= H + 2 - drop; y--){
         const k = h3(z, y, seed);
-        if (k < 0.12) continue;
-        set(-hw - 1 - (k > 0.8 ? 1 : 0), y, z, k < 0.3 ? LEAF[(z + y) & 1] : BOUG[Math.floor(k * 3) % 3]);
+        if (k < 0.3) continue;                                                // gaps: stone shows through
+        set(-hw - 1 - (k > 0.85 ? 1 : 0), y, z, k < 0.55 ? LEAF[(z + y) & 1] : BOUG[Math.floor(k * 3) % 3]);
       }
     }
   }
-  return { near: m.build({ greedy: true, jitter: 0.02, jitterBlock: 8 }),          // jitter per 1.6 m patch, as on the Bauhaus
-           far: m.downsample(2).build({ greedy: true, jitter: 0.02, jitterBlock: 4 }),
+  const far = m.downsample(2).build({ greedy: true, jitter: 0.02, jitterBlock: 4 });
+  return { near: lite ? far : m.build({ greedy: true, jitter: 0.02, jitterBlock: 8 }),   // jitter per 1.6 m patch, as on the Bauhaus
+           far,
            vfar: m.downsample(4).build({ greedy: true, jitter: 0.02 }) };
 }
 export { buildJaffaHouse };

@@ -3,6 +3,10 @@ import { M, box, put, grp, canvasTex, rnd } from '../core/helpers.js';
 import { recycle } from './chunks.js';
 import { fanPalm, lamp } from './tayelet.js';
 import { sceneAnims } from './anims.js';
+import { voxelJaffaHouse, voxelTower } from './models/bauhaus.js';
+import { voxelStall } from './models/stall.js';
+import { quality } from '../core/lighting.js';
+const LOD_K = quality === 'low' ? 0.7 : 1;                              // phones switch to the lighter versions sooner
 
 // ---- Jaffa: old stone houses with arches, flea-market stalls, port with fishing boats, clock tower, hill ----
 const stoneCols = [0xe2c896, 0xd9b77e, 0xeed5a6, 0xd2ab72, 0xe8cf9e];
@@ -193,7 +197,23 @@ function spiceStall(){
     put(g, box(0.2, 0.12, 0.2, M([0xd9531e, 0xf2c12e, 0x8a3a1a, 0x5a8a3a, 0xe8961e, 0xb8261e][k], 0.9)), x + 1.0, 0.72, z); }
   return g;
 }
-const JAFFA_SHOPS = [marketStall, bakery, spiceStall, shishaBar, marketStall, bakery, shishaBar, spiceStall];
+/* the voxel flea-market stall (models/stall.js) in place of the old box one: it uses up exactly the 17 random draws
+   the old stall made, so everything placed after it stays where it was. Variants cycle rugs / lamps / antiques. */
+let stallN = 0;
+function voxelMarketStall(){
+  for (let k = 0; k < 17; k++) rnd();
+  const g = new THREE.Group(), st = voxelStall(stallN++ % 3, LOD_K); st.rotation.y = Math.PI / 2; g.add(st);   // facing the promenade
+  return g;
+}
+/* the old box house's random draws, in the same order (stone colour, shutter colour, one per window, then balcony,
+   dome, vine, bougainvillea): the voxel house takes its look from the first two */
+function oldHouseDraws(w, d, h){
+  const stone = rnd(), col = rnd(), floors = Math.max(1, Math.floor(h/3));
+  for(let fl=0; fl<floors; fl++) for(let z = -d/2 + 1.4; z <= d/2 - 1.2; z += 2.2){ if(fl === 0 && Math.abs(z) < 1.2) continue; rnd(); }
+  for(let k=0;k<4;k++) rnd();
+  return Math.floor(stone * 5) + Math.floor(col * 5);
+}
+const JAFFA_SHOPS = [voxelMarketStall, bakery, spiceStall, shishaBar, voxelMarketStall, bakery, shishaBar, spiceStall];
 // fishing boats moored off the quay, gently bobbing
 const boatCols = [[0x2a8fd8, 0xffffff], [0xffffff, 0x2fb5a8], [0xe2553b, 0xffffff], [0xf6c445, 0x2a6fb0]];
 function fishingBoat(){
@@ -212,18 +232,20 @@ const boatsAnim = (t => boats.forEach(b => { b.position.y = -1.1 + Math.sin(t*1.
 
 /* places Jaffa scenery (order matters: seeded RNG) */
 function buildJaffa(){
-  for(let z = 12; z > 12 - 190;){                                          // right side, across the road
+  let prevLook = -1, n = 0;
+  for(let z = 12; z > 12 - 190;){                                          // right side, across the road: voxel sandstone houses (built in the workers)
     const w = 6 + rnd()*4, d = 6 + rnd()*5, h = 6 + rnd()*7;
-    const b = oldHouse(w, d, h, 1); b.position.set(14.4 + w/2 + rnd()*1.5, 0, z - d/2); recycle(b, 190, 20, {d:[2]});
+    let look = oldHouseDraws(w, d, h) % 4; if(look === prevLook) look = (look + 1) % 4; prevLook = look;   // neighbours never share a look
+    const b = voxelJaffaHouse(w, d, h, 1, look, (n++ & 1) === 1); b.position.set(14.4 + w/2 + rnd()*1.5, 0, z - d/2); recycle(b, 190, 20, {d:[2]});
     z -= d + 0.2 + rnd()*1;
   }
   for(let z = 0; z > -200;){                                               // old Jaffa rising on the hill behind
     const w = 7 + rnd()*6, d = 7 + rnd()*6, h = 5 + rnd()*6, step = 4 + rnd()*7;
-    const b = oldHouse(w, d, h, 1); b.position.set(26 + rnd()*14, step, z - d/2);
+    const look = oldHouseDraws(w, d, h) % 4, b = voxelJaffaHouse(w, d, h, 1, look, (n++ & 1) === 1, false); b.position.set(26 + rnd()*14, step, z - d/2);
     put(b, box(w + 3, step, d + 3, M(0xc9a978, 1)), 0, -step/2, 0);       // terrace under it
     recycle(b, 200, 30, {d:[2]}); z -= d + 2 + rnd()*5;
   }
-  for(const z of [-40, -135]){ const c = clockTower(); c.scale.setScalar(1.5); c.position.set(17.5, 0, z); recycle(c, 190, 30, {d:[2]}); }
+  for(const z of [-40, -135]){ const c = voxelTower(); c.rotation.y = -Math.PI / 2; c.position.set(17.5, 0, z); recycle(c, 190, 30, {d:[2]}); }   // the voxel clock tower, doorway to the street
   { const b = bellTower(); b.position.set(34, 12, -120); recycle(b, 200, 40, {d:[2]}); }
   { const m = minaret(); m.position.set(22, 0, -95); recycle(m, 190, 30, {d:[2]}); }
   for(let i=0;i<16;i++){ const m = JAFFA_SHOPS[i % JAFFA_SHOPS.length](); m.position.set(-7.4, 0, 8 - i*11.5 - rnd()*2); recycle(m, 184, 14, {d:[2]}); }
