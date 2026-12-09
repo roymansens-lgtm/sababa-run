@@ -151,3 +151,8 @@ sound files: nothing to download on a phone, nothing third-party to license.
 The `powers` scenario (dev build only; it uses the `window.__game` test hook) picks up each power-up in a real run and checks it does its own job and nothing else: the Star of David shield absorbs exactly one hit and pulls no coins, the pink leggings pull a coin in from the next lane (and don't save you from a crash), the chilli runs 1.6× as fast and smashes through an obstacle without pulling coins; a run with no power-up is the control. Results are printed as PASS / FAIL per power and saved to `powers-v<n>.json`.
 
 The `music` scenario (dev build only) starts the sound, then takes the run through the Tayelet, Rothschild, Jaffa and back to the Tayelet and checks which track is playing at each stop: the main theme everywhere but Jaffa, the Jaffa variation in Jaffa.
+
+## Health checks
+
+- `node tools/soak.cjs <port> low 3600 1` (dev build): a 3.6 km run through every district plus a crash-and-restart, reporting frame times, JS heap and GPU memory along the way. GPU geometry should level off (about 1,000–1,450 on a phone profile); a steady climb means something is not being freed.
+- `node tools/flows.cjs <port>` (dev build): clicks through every screen (shop, buying, pause, sound, game over, restart, menu, reload, broken or blocked saves, phone held sideways) and prints PASS / FAIL per check.

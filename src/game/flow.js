@@ -40,7 +40,7 @@ function start(){
    24 px margin each side (Press Start 2P is monospaced: every digit is 1 em wide, plus the outline) */
 function fitScore(){
   const el = $('oScore'), n = Math.max(3, el.textContent.length);
-  el.style.setProperty('font-size', Math.floor(Math.min(124, (innerWidth - 48) / (n + 0.15))) + 'px', 'important');
+  el.style.setProperty('font-size', Math.floor(Math.min(124, (innerWidth - 48) / (n + 0.15), innerHeight * 0.17)) + 'px', 'important');   // and short when the phone is sideways
   // the three result tiles: shrink a long number to fit its tile
   for (const b of document.querySelectorAll('.go .tile b')){
     b.style.removeProperty('font-size');
@@ -63,7 +63,7 @@ function die(){
   overTimer = setTimeout(() => {
     $('oScore').textContent = s; $('oCoins').textContent = G.coinCount; $('oBest').textContent = G.best;
     $('newBest').textContent = isBest && s > 0 ? 'NEW BEST!' : '';
-    $('over').classList.remove('hide'); $('hud').classList.remove('on'); fitScore();
+    $('over').classList.remove('hide'); $('hud').classList.remove('on'); $('toast').classList.remove('on'); fitScore();   // no district banner over the results
   }, 1000);
 }
 function setPause(p){
