@@ -31,7 +31,7 @@ const shopStage = new THREE.Group(); shopStage.visible = false; scene.add(shopSt
 function renderShop(){
   $('shopBank').textContent = G.bank; $('shopGems').textContent = G.gems;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === shopTab));
-  const tier = it => it.price === 0 ? 0 : it.cur === 'gem' ? 3 : it.price < 200 ? 1 : 2;
+  const tier = it => it.price === 0 ? 0 : it.cur === 'gem' ? 3 : it.price < 1000 ? 1 : 2;
   $('shopItems').innerHTML = SHOP[shopTab].map(it => {
     const isOwned = owned.has(it.id), isPower = shopTab === 'powers';
     const isOn = !isPower && equip[shopTab] === it.id;
