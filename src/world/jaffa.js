@@ -6,6 +6,8 @@ import { sceneAnims } from './anims.js';
 import { voxelJaffaHouse, voxelTower } from './models/bauhaus.js';
 import { voxelStall } from './models/stall.js';
 import { jaffaPerson } from './models/jaffanpc.js';
+import { voxelBellTower, voxelMinaret, voxelBakery, voxelShishaBar, voxelBoat, voxelRocks, voxelLamp } from './models/jaffaprops.js';
+import { voxelPalm } from './models/palm.js';
 import { quality } from '../core/lighting.js';
 const LOD_K = quality === 'low' ? 0.7 : 1;                              // phones switch to the lighter versions sooner
 
@@ -138,64 +140,18 @@ function marketStall(){
   return g;
 }
 // bakery: a small stone shop open to the street, racks of sesame bread rings and pastries
-function bakery(){
-  const g = new THREE.Group(), stone = M(0xe2c896, 0.95), wood = M(0x8a5a3c, 0.9);
-  put(g, box(3.2, 3.4, 3.6, stone), -0.4, 1.7, 0);
-  put(g, box(0.14, 2.4, 2.4, M(0x3a2a20, 0.8)), 1.22, 1.3, 0);                      // open arch
-  put(g, box(0.14, 0.3, 1.6, M(0x3a2a20, 0.8)), 1.22, 2.65, 0);
-  sign(g, rnd() < 0.6 ? 'bakery' : 'hummus', 1.26, 3.1, 0, 2.4);
-  put(g, box(1.0, 0.9, 2.2, wood), 1.8, 0.45, 0);                                    // counter
-  const crust = M(0xd08a3a, 0.8), sesame = M(0xf2dfb6, 0.8);
-  for(let k=0;k<4;k++){ const z = -0.75 + k*0.5; put(g, box(0.06, 0.9, 0.06, wood), 1.8, 1.35, z);
-    for(let n=0;n<3;n++){ put(g, box(0.36, 0.1, 0.36, crust), 1.8, 1.05 + n*0.25, z); put(g, box(0.16, 0.11, 0.16, sesame), 1.8, 1.05 + n*0.25, z); } }
-  for(let k=0;k<6;k++) put(g, box(0.22, 0.12, 0.3, M([0xe8b04a, 0xc77a2a, 0xf2d27a][k%3], 0.8)), 1.6 + (k%2)*0.35, 0.96, -0.9 + (k>>1)*0.7);
-  put(g, box(0.9, 0.12, 3.4, M(0xc0392b, 0.8)), 1.95, 2.6, 0).rotation.z = -0.25;      // awning
-  return g;
+function bakery(){                                                       // voxel bakery (jaffaprops.js); the one draw: which sign
+  return voxelBakery(g => sign(g, rnd() < 0.6 ? 'bakery' : 'hummus', 1.06, 3.05, 0, 2.4));
 }
 // shisha bar: low cushions, low tables, hookahs and a string of lights under a canopy
-function shishaBar(){
-  const g = new THREE.Group(), wood = M(0x6b4429, 0.9), canvasC = [0x8a3a6a, 0x2f7a4a, 0xc0392b][(rnd()*3)|0];
-  for(const [x, z] of [[-1.3, -1.6], [1.3, -1.6], [-1.3, 1.6], [1.3, 1.6]]) put(g, box(0.1, 2.6, 0.1, wood), x, 1.3, z);
-  put(g, box(2.8, 0.14, 3.4, M(canvasC, 0.9)), 0, 2.65, 0);
-  put(g, box(2.4, 0.12, 0.14, M(0xf6c445, 0.9)), 0, 2.45, 1.62);
-  const bulb = new THREE.MeshBasicMaterial({color:0xfff0a8});
-  for(let k=0;k<6;k++) put(g, box(0.1, 0.1, 0.1, bulb), -1.1 + k*0.44, 2.36 - (k%2)*0.08, 1.62);
-  for(const z of [-0.9, 0.9]){
-    put(g, box(0.7, 0.3, 0.7, wood), 0.2, 0.15, z);                                 // low table
-    for(const sx of [-1, 1]) put(g, box(0.5, 0.25, 0.9, M(rugCols[(rnd()*rugCols.length)|0][0], 0.9)), 0.2 + sx*0.75, 0.13, z);   // floor cushions
-    const hk = grp(g, 0.2, 0.3, z);                                                  // hookah
-    put(hk, box(0.2, 0.22, 0.2, M(0x2a6fb0, 0.3)), 0, 0.11, 0);
-    put(hk, box(0.05, 0.5, 0.05, M(0xc9a24a, 0.4)), 0, 0.45, 0);
-    put(hk, box(0.16, 0.1, 0.16, M(0x8a5a3c, 0.6)), 0, 0.72, 0);
-    put(hk, box(0.03, 0.03, 0.45, M(0x2f7a4a, 0.6)), 0.12, 0.3, 0.18).rotation.x = 0.4;
-  }
-  rug(g, -1.3, 1.2, 0, 2.6, 1.8);
-  sign(g, rnd() < 0.5 ? 'shisha' : 'coffee', 1.4, 3.0, 0, 2.2);
-  for(let k=0;k<3;k++) lantern(g, 0.5, 2.25, -1.1 + k*1.1);
-  // two old friends over a backgammon board, coffee pot on the side
-  const tb = grp(g, -0.4, 0, 0);
-  put(tb, box(0.6, 0.5, 0.6, M(0x6b4429, 0.9)), 0, 0.25, 0);
-  put(tb, box(0.5, 0.04, 0.5, M(0xe9c46a, 0.8)), 0, 0.52, 0);
-  for(let k=0;k<5;k++) put(tb, box(0.05, 0.03, 0.05, M(k%2 ? 0xffffff : 0x161210, 0.6)), -0.18 + k*0.09, 0.55, (k%2 ? 0.12 : -0.12));
-  put(tb, box(0.1, 0.16, 0.1, M(0xc9a24a, 0.4)), 0.22, 0.62, 0.2);
-  for(const sz of [-1, 1]){
-    const m = grp(tb, 0, 0, sz*0.6), skinM = M([0xb87a52, 0xc98f62, 0x9a6440][(rnd()*3)|0], 0.8), shirt = M([0xf2f2ef, 0x6d8aa8, 0x8a6a4c][(rnd()*3)|0], 0.9);
-    put(m, box(0.4, 0.25, 0.4, M(0x6b4429, 0.9)), 0, 0.12, 0);                       // stool
-    put(m, box(0.38, 0.5, 0.24, shirt), 0, 0.55, 0);
-    put(m, box(0.26, 0.26, 0.26, skinM), 0, 0.95, 0);
-    put(m, box(0.27, 0.06, 0.27, M(0xd8d8d8, 0.9)), 0, 1.1, 0);                     // grey hair
-    put(m, box(0.12, 0.03, 0.02, M(0xd8d8d8, 0.9)), 0, 0.9, -sz*0.14);              // moustache
-    for(const sx of [-1, 1]) put(m, box(0.12, 0.13, 0.36, M(0x3a3a40, 0.9)), sx*0.1, 0.28, -sz*0.16);
-  }
-  return g;
+function shishaBar(){                                                    // voxel shisha corner with shesh-besh players: the old 14 draws
+  const d = []; for(let k=0;k<14;k++) d.push(rnd());
+  return voxelShishaBar(d);
 }
 // spice stall: wooden sacks with coloured mounds
-function spiceStall(){
-  const g = marketStall(), wood = M(0x7a5a3a, 0.9);
-  for(let k=0;k<6;k++){ const z = -1.0 + (k%3)*0.95, x = 0.7 + (k>>1&1)*0.05 + (k>2 ? -0.55 : 0);
-    put(g, box(0.5, 0.5, 0.5, M(0xd8c096, 0.9)), x + 1.0, 0.25, z);
-    put(g, box(0.38, 0.2, 0.38, M([0xd9531e, 0xf2c12e, 0x8a3a1a, 0x5a8a3a, 0xe8961e, 0xb8261e][k], 0.9)), x + 1.0, 0.58, z);
-    put(g, box(0.2, 0.12, 0.2, M([0xd9531e, 0xf2c12e, 0x8a3a1a, 0x5a8a3a, 0xe8961e, 0xb8261e][k], 0.9)), x + 1.0, 0.72, z); }
+function spiceStall(){                                                   // voxel spice stall (stall variant 3): the old 17 draws
+  for(let k=0;k<17;k++) rnd();
+  const g = new THREE.Group(), st = voxelStall(3, LOD_K); st.rotation.y = Math.PI / 2; g.add(st);
   return g;
 }
 /* the voxel flea-market stall (models/stall.js) in place of the old box one: it uses up exactly the 17 random draws
@@ -247,15 +203,15 @@ function buildJaffa(){
     recycle(b, 200, 30, {d:[2]}); z -= d + 2 + rnd()*5;
   }
   for(const z of [-40, -135]){ const c = voxelTower(); c.rotation.y = -Math.PI / 2; c.position.set(17.5, 0, z); recycle(c, 190, 30, {d:[2]}); }   // the voxel clock tower, doorway to the street
-  { const b = bellTower(); b.position.set(34, 12, -120); recycle(b, 200, 40, {d:[2]}); }
-  { const m = minaret(); m.position.set(22, 0, -95); recycle(m, 190, 30, {d:[2]}); }
+  { const b = voxelBellTower(); b.position.set(34, 12, -120); recycle(b, 200, 40, {d:[2]}); }
+  { const m = voxelMinaret(); m.position.set(22, 0, -95); recycle(m, 190, 30, {d:[2]}); }
   for(let i=0;i<16;i++){ const m = JAFFA_SHOPS[i % JAFFA_SHOPS.length](); m.position.set(-7.4, 0, 8 - i*11.5 - rnd()*2); recycle(m, 184, 14, {d:[2]}); }
-  for(let i=0;i<10;i++){ const p = fanPalm(7 + rnd()*3); p.position.set(-9.6, 0, 2 - i*18); recycle(p, 180, 14, {d:[2]}); }
-  for(let i=0;i<8;i++){ const l = lamp(); l.position.set(-5.0, 0, 6 - i*22); l.rotation.y = Math.PI; recycle(l, 176, 14, {d:[2]}); }
-  for(let i=0;i<10;i++){ const b = fishingBoat(); b.position.set(-13.5 - (i%3)*3.4 - rnd(), -1.1, 6 - i*17); b.rotation.y = (rnd() - 0.5)*0.5; b.userData.ph = rnd()*6;
+  for(let i=0;i<10;i++){ const p = voxelPalm(7 + rnd()*3, rnd); p.position.set(-9.6, 0, 2 - i*18); recycle(p, 180, 14, {d:[2]}); }
+  for(let i=0;i<8;i++){ const l = voxelLamp(); l.position.set(-5.0, 0, 6 - i*22); l.rotation.y = Math.PI; recycle(l, 176, 14, {d:[2]}); }
+  for(let i=0;i<10;i++){ const b = voxelBoat(rnd()); b.position.set(-13.5 - (i%3)*3.4 - rnd(), -1.1, 6 - i*17); b.rotation.y = (rnd() - 0.5)*0.5; b.userData.ph = rnd()*6;
     recycle(b, 170, 14, {d:[2]}); boats.push(b); }
-  for(let i=0;i<10;i++){ const r = box(3 + rnd()*3, 1.6 + rnd(), 2.5 + rnd()*2, M([0x8f8a80, 0x7d786f, 0xa29d92][i%3], 1));     // breakwater rocks
-    r.position.set(-34 - rnd()*4, -0.6, 6 - i*18); r.rotation.y = rnd(); recycle(r, 180, 14, {d:[2]}); }
+  for(let i=0;i<10;i++){ const w = 3 + rnd()*3, h = 1.6 + rnd(), d = 2.5 + rnd()*2, r = voxelRocks(i, w, h, d);     // breakwater boulders (same draws as the old boxes)
+    r.position.set(-34 - rnd()*4, -1.1, 6 - i*18); r.rotation.y = rnd(); recycle(r, 180, 14, {d:[2]}); }
   sceneAnims.push(boatsAnim);
   placeJaffaPeople();
 }

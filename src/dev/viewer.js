@@ -26,6 +26,7 @@ import { shirtColors } from '../world/people.js';
 import { makePowerup } from '../pickups/pickups.js';
 import { carriedShield } from '../pickups/shield.js';
 import { jaffaPerson } from '../world/models/jaffanpc.js';
+import * as JO from '../obstacles/jaffa-obstacles.js';
 import { runner as gameRunner, blob as gameBlob } from '../player/player.js';
 gameRunner.outer.visible = false; gameBlob.visible = false;                       // importing the pickups brings in the game's own runner: keep it out of the shots
 
@@ -165,6 +166,21 @@ if (which === 'jnpc'){
   const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, { ...RUNNER_BASE }, 1);
   rr.outer.position.set(C.x + 5.7, C.y, C.z + 0.3); rr.outer.rotation.y = -0.3; scene.add(rr.outer); castShadows(rr.outer);
   SETUPS.jnpc = q.get('close') ? { make: [], gap: 0, cam: [Number(q.get('x') || 0), 1.6, 3.4], look: [Number(q.get('x') || 0), 1.05, 0], d: 2 } : { make: [], gap: 0, cam: [0.5, 2.2, 8.2], look: [0.5, 1.0, 0], d: 2 };
+}
+/* Jaffa obstacles: ?model=jobs (all of them in a row, each in its own 2.2 m lane, the runner at the end);
+   &one=<name> for one close up: crates | cafe | kilims | cart | smokers | sheshbesh | moto */
+if (which === 'jobs'){
+  const ALL = { crates: JO.makeJaffaCrates, cafe: JO.makeJaffaCafe, kilims: JO.makeJaffaKilims, cart: JO.makeJaffaCart, smokers: JO.makeJaffaSmokers, sheshbesh: JO.makeSheshBesh, moto: JO.makeJaffaMotorbike };
+  const one = q.get('one'), names = one ? [one] : Object.keys(ALL);
+  names.forEach((k, i) => {
+    const x = C.x + (i - (names.length - 1) / 2) * 2.6;
+    const lane = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 6), M(0xd9bf92, 0.95)); lane.rotation.x = -Math.PI / 2; lane.position.set(x, 0.004, C.z); lane.receiveShadow = true; scene.add(lane);
+    const o = ALL[k](); if (o.anim) o.anim(1.3); o.mesh.position.set(x, C.y, C.z); o.mesh.rotation.y = Number(q.get('ry') || 0); scene.add(o.mesh); castShadows(o.mesh); o.mesh.traverse(m => { if (m.isMesh) m.receiveShadow = true; });
+  });
+  const rr = buildVoxelRunner(); rr.applyStyle(styleOf(equip)); applyPose(rr, { ...RUNNER_BASE }, 1);
+  const end = (names.length - 1) / 2 * 2.6 + 1.9;
+  rr.outer.position.set(C.x + end, C.y, C.z + 0.6); rr.outer.rotation.y = -0.35; scene.add(rr.outer); castShadows(rr.outer);
+  SETUPS.jobs = one ? { make: [], gap: 0, cam: [1.0, 1.7, 3.7], look: [0.75, 0.85, 0], d: 2 } : { make: [], gap: 0, cam: [1.2, 3.2, 13], look: [1.2, 0.9, 0], d: 2 };
 }
 /* outfits: ?model=outfits, five shop looks on the new runner */
 if (which === 'outfits'){

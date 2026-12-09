@@ -5,6 +5,7 @@ import { G } from '../game/state.js';
 import { owned } from '../shop/catalog.js';
 import { coins, gemObjs, pickups, makeCoin, makeGem, makePowerup } from '../pickups/pickups.js';
 import * as F from './factories.js';
+import * as J from './jaffa-obstacles.js';
 const { makeScooter, makeScooterRider, makeLounger, makeMatkot, makeCafe, makeCyclist, makePetanque, makeWorksite,
   makeJogger, makeCrates, makeRugLine, makeCart, makeJoggerGroup, makeEbike, makeKioskObstacle, makeSmokers, makeMotoRider } = F;
 
@@ -22,9 +23,9 @@ function spawnRow(z){
     const lane = others[k], r = rnd(), q = rnd();
     let o;
     if(sd === 2){                                            // Jaffa
-      if(lane === 2) o = r < 0.45 ? makeMotoRider() : r < 0.65 ? makeScooterRider() : r < 0.82 ? makeCart() : makeCrates();
-      else o = r < 0.18 ? makeCrates() : r < 0.32 ? makeRugLine() : r < 0.44 ? makeCart() : r < 0.64 ? makeMotoRider()
-             : r < 0.84 ? makeSmokers() : r < 0.94 ? (q < 0.5 ? makeJoggerGroup() : makeJogger()) : makeCafe();
+      if(lane === 2) o = r < 0.45 ? J.makeJaffaMotoRider() : r < 0.65 ? makeScooterRider() : r < 0.82 ? J.makeJaffaCart() : J.makeJaffaCrates();
+      else o = r < 0.18 ? J.makeJaffaCrates() : r < 0.32 ? J.makeJaffaKilims() : r < 0.44 ? J.makeJaffaCart() : r < 0.64 ? J.makeJaffaMotoRider()
+             : r < 0.84 ? (q < 0.5 ? J.makeJaffaSmokers() : J.makeSheshBesh()) : r < 0.94 ? (q < 0.5 ? makeJoggerGroup() : makeJogger()) : J.makeJaffaCafe();   // voxel Jaffa obstacles (same draws)
     } else if(sd === 1){                                     // Rothschild
       if(lane === 0) o = r < 0.2 ? makeScooter() : r < 0.6 ? makeCyclist() : r < 0.8 ? makeEbike() : makeScooterRider();   // bike lane
       else if(lane === 1) o = r < 0.5 ? makePetanque() : r < 0.75 ? makeKioskObstacle() : makeWorksite();              // gravel centre

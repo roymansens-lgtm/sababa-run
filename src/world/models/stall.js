@@ -12,7 +12,8 @@ import { elderLook, posed, bakePerson } from './npc.js';
 import { shirtColors } from '../people.js';
 
 const WOOD = [0x8a6a4c, 0x7a5c40], WOOD_L = [0xb8875a, 0xa9794f];
-const CANVAS = [[0xd8473a, 0xf2e6cc], [0x2f8f8a, 0xf2e6cc], [0xd99a2b, 0xf2e6cc]];
+const CANVAS = [[0xd8473a, 0xf2e6cc], [0x2f8f8a, 0xf2e6cc], [0xd99a2b, 0xf2e6cc], [0x5f7a52, 0xf2e6cc]];
+const SPICE = [[0xd9531e, 0xc2461a], [0xf2c12e, 0xe0ae22], [0x8a3a1a, 0x7a3216], [0x5a8a3a, 0x4e7a32], [0xe8961e, 0xd8861a], [0xb8261e, 0xa62018]], BURLAP = [0xc9b088, 0xb89e76];
 const BRASS = [0xd0a64a, 0xb88d36], COPPER = [0xc8743a, 0xa95f2e], CREAM = 0xf2e6cc, IRON = 0x3a3a42;
 const GLASS = [0xf3a33a, 0x2fa5a0, 0xc0392b, 0x5cae5a, 0x3a6fb0];
 // kilim palettes: field, border, motif A, motif B
@@ -82,7 +83,7 @@ function buildStallGeometry(v){
   for (const [x, z] of [[-10, 2], [10, 2], [-10, 7], [10, 7]]) m.box(x, 0, z, x, 7, z, WOOD[0]);
   kilim(s, -20, 3, 41, 14, 18, v + 2);                                       // on the 0.05 grid: z 18 = just in front of the table edge
   // kilims hanging from the back bar
-  const kw = v === 0 ? 3 : 2;
+  const kw = v === 0 ? 3 : v === 3 ? 1 : 2;
   for (let i = 0; i < kw; i++){
     const wv = Math.floor(48 / kw) - 2, x0 = -24 + i * (wv + 2);
     kilim(s, x0, 12, wv, 34 - (i & 1) * 4, -17, v + i);
@@ -98,6 +99,13 @@ function buildStallGeometry(v){
     for (let i = 0; i < 7; i++) lantern(s, -21 + i * 7, 44 - (i & 1) * 2, 16 - (i % 3) * 4, 3 + (i % 3) * 2, GLASS[i % GLASS.length]);
     for (let i = 0; i < 4; i++){ const x = -15 + i * 9; s.box(x - 1, T, 9, x + 1, T, 11, BRASS[1]); lantern(s, x, T + 9, 10, 1, GLASS[(i + 2) % GLASS.length]); }
     pot(s, 15, T, 8, 3, 2, BRASS);                                           // brass tray
+  } else if (v === 3){                                                      // spices: burlap sacks rolled down, each a heaped cone of colour
+    for (let i = 0; i < 6; i++){
+      const cx = -15 + (i % 3) * 15, cz = i < 3 ? 6 : 14, y0 = i < 3 ? T : 0;      // three on the table, three in front on the ground
+      for (let y = 0; y < 6; y++) for (let x = -4; x <= 4; x++) for (let z = -3; z <= 3; z++) if ((Math.abs(x) === 4 || Math.abs(z) === 3) && (y < 5 || (x + z) & 1)) s.set(cx + x, y0 + y, cz + z, BURLAP[(y + x) & 1]);
+      for (let k = 0; k < 4; k++){ const r = 3 - k; for (let x = -r; x <= r; x++) for (let z = -Math.min(r, 2); z <= Math.min(r, 2); z++) s.set(cx + x, y0 + 5 + k, cz + z, SPICE[i][(x + z + k) & 1]); }
+      s.set(cx, y0 + 9, cz, 0xc0a060);                                       // a little brass scoop on top
+    }
   } else {                                                                  // antiques: gramophone, copper pots, coffee pots, candlesticks
     gramophone(s, -12, T, 8);
     pot(s, 2, T, 6, 3, 4, COPPER); pot(s, 9, T, 10, 2, 3, COPPER);
@@ -108,13 +116,13 @@ function buildStallGeometry(v){
     s.box(-24, 9, 14, -16, 9, 22, WOOD_L[1]); s.box(-24, 10, 14, -24, 20, 22, (x, y, z) => ((y + z) & 1 ? WOOD[0] : WOOD_L[0]));
   }
   // the vendor, behind the table (built with the runner's builder; seeded, no world draws)
-  const look = elderLook({ s: [0.55, 0.3, 0.75][v], t: [0.2, 0.7, 0.45][v], b: [0.6, 0.1, 0.35][v] }, [0xd8d8d8, 0x3a271c, 0xbfbfbf][v], shirtColors);
+  const look = elderLook({ s: [0.55, 0.3, 0.75, 0.2][v], t: [0.2, 0.7, 0.45, 0.9][v], b: [0.6, 0.1, 0.35, 0.8][v] }, [0xd8d8d8, 0x3a271c, 0xbfbfbf, 0x2b1c14][v], shirtColors);
   const p = bakePerson(posed(look, 'watch'));
   p.outer.updateMatrixWorld(true);
   const vendor = p.outer.children.find(o => o.isMesh).geometry.clone().translate(1.0, 0, -0.45);
   // far: the frame at 0.2 m, the small things at 0.1 m (both one step coarser), the vendor as he is
   return { near: mergeVoxelGeometries([m.build(), s.build(), vendor]),
-           far: mergeVoxelGeometries([m.downsample(2).build(), s.downsample(2).build(), vendor]), vendorTris: vendor.index.count / 3 };
+           far: mergeVoxelGeometries([m.downsample(2).build({ greedy: true, jitterBlock: 4 }), s.downsample(2).build({ greedy: true }), vendor]), vendorTris: vendor.index.count / 3 };
 }
 
 const GEO = [];
@@ -126,4 +134,4 @@ function voxelStall(v = 0, lodK = 1){
   const g = new THREE.Group(); g.add(voxelLOD([[GEO[v].near, 0], [GEO[v].far, 22 * lodK]]));
   return g;
 }
-export { voxelStall };
+export { voxelStall, kilim, KILIM };

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeJaffaMotorbike } from '../obstacles/jaffa-obstacles.js';
 import { scene } from '../core/scene.js';
 import { M, box, put, rnd } from '../core/helpers.js';
 import { world, districtAt } from './chunks.js';
@@ -36,25 +37,7 @@ function makeBus(){
 }
 // Jaffa: scooter-style motorbikes with riders (road scenery)
 const motoCols = [0xe2553b, 0x2a8fd8, 0xf6c445, 0x26262c, 0xffffff, 0x2fb5a8];
-function makeMotorbike(){                                   // black bike, rider in black head to toe
-  const g = new THREE.Group(), body = M(0x16161a, 0.35), dark = M(0x0c0c0e, 0.7), chrome = M(0x9aa0a8, 0.3), black = M(0x1e1e22, 0.85);
-  for(const z of [-0.6, 0.6]){ put(g, box(0.14, 0.5, 0.5, dark), 0, 0.25, z); put(g, box(0.16, 0.16, 0.16, chrome), 0, 0.25, z); }
-  put(g, box(0.4, 0.3, 1.1, body), 0, 0.55, -0.1);
-  put(g, box(0.36, 0.5, 0.25, body), 0, 0.7, 0.55);
-  put(g, box(0.7, 0.06, 0.06, chrome), 0, 1.05, 0.5);
-  put(g, box(0.18, 0.12, 0.05, new THREE.MeshBasicMaterial({color:0xfff6dc})), 0, 0.85, 0.69);
-  put(g, box(0.06, 0.06, 0.5, chrome), 0.18, 0.35, -0.5);                         // exhaust
-  put(g, box(0.36, 0.5, 0.24, black), 0, 1.05, -0.05);
-  const skinH = M([0xb87a52, 0xc98f62, 0x9a6440][(rnd()*3)|0], 0.8);
-  put(g, box(0.26, 0.26, 0.26, skinH), 0, 1.46, -0.02);                            // head
-  put(g, box(0.28, 0.1, 0.28, M(0x161210, 0.8)), 0, 1.62, -0.03);                  // short black hair
-  put(g, box(0.28, 0.2, 0.06, M(0x161210, 0.8)), 0, 1.52, -0.15);
-  put(g, box(0.22, 0.06, 0.02, M(0x0c0c0e, 0.2)), 0, 1.49, 0.115);                // shades
-  if(rnd() < 0.5) put(g, box(0.24, 0.07, 0.02, M(0x2a1c14, 0.8)), 0, 1.36, 0.115); // beard
-  for(const sx of [-1, 1]){ put(g, box(0.1, 0.42, 0.1, black), sx*0.25, 1.05, 0.25).rotation.x = -0.9; put(g, box(0.13, 0.13, 0.45, black), sx*0.12, 0.72, 0.1);
-    put(g, box(0.12, 0.1, 0.2, dark), sx*0.12, 0.42, 0.38); }
-  return {mesh:g, kind:'block', len:1.4};
-}
+function makeMotorbike(){ return makeJaffaMotorbike(); }        // the voxel 125 and its rider in black (jaffa-obstacles.js; same two draws)
 const traffic = [];
 function applyTraffic(t){ if(t.d) t.mesh.visible = t.d.includes(districtAt(world.dist - t.mesh.position.z)); }
 const TRAFFIC_LANES = [{x:4.9, dir:1, v:11, d:[0]}, {x:6.6, dir:1, v:14, d:[0]}, {x:8.4, dir:-1, v:13, d:[0]}, {x:10.1, dir:-1, v:10, d:[0]},

@@ -190,7 +190,7 @@ function swing(p, k){
    shopper: everyday clothes; vendor: a stallholder's apron look; fisher: an older man in a cap, polo, rolled jeans
    and dark boots; tourist: sun hat (kova tembel), sunglasses, tee and shorts, sneakers with socks */
 function jaffaLook(kind, s){
-  const r = seeded(9001 + s * 37), fem = kind === 'fisher' || kind === 'vendor' ? false : r() < 0.5;
+  const r = seeded(9001 + s * 37), fem = kind === 'fisher' || kind === 'vendor' || kind === 'local' || kind === 'rider' ? false : r() < 0.5;
   const skin = kind === 'tourist' ? at([0xf0d2b6, 0xe8c1a0, 0xd9a07a, 0xc98a5e], r) : at(SKINS, r);
   let hair = hairFor(r, fem);
   const SHIRTS = [0xfbf5ea, 0x8fb8d8, 0xe8d8a8, 0x2aa6c4, 0xd86a5a, 0xf3a33a, 0x5f7a52, 0xc96a8a];
@@ -203,7 +203,7 @@ function jaffaLook(kind, s){
     const grey = at([0xd8d8d8, 0xbfbfbf, 0x8a8580, 0x3a271c], r);
     hair = { kind: 'cap', color: grey, cap: mix(grey, 0x000000, 0.12), capColor: at([0x2a3550, 0x5f6a52, 0xe8dcc0], r), tie: 0x2a3550 };
     top = { kind: 'polo', color: at([0x8fb8d8, 0xe8d8a8, 0x5f7a52, 0xd86a5a, 0xfbf5ea], r) };
-    bottom = { kind: 'jeans', color: 0x3a4a6a, band: 0x2a3550 };
+    bottom = { kind: 'leggings', color: 0x3a4a6a, band: 0x2a3550 };              // work trousers
     shoes = { kind: 'sneaker', up: 0x2a2f2a, sole: 0x1e1e22 };                 // rubber boots, near enough
     extra = { glasses: false, beard: at(['short', 'stubble', 'short'], r), beardColor: mix(grey, 0x8a8580, 0.3) };
   } else if (kind === 'tourist'){
@@ -212,6 +212,19 @@ function jaffaLook(kind, s){
     bottom = { kind: 'shorts', color: at([0xd8c8a8, 0x6b7a4a, 0x7fa6d6], r), band: 0x5a5048 };
     shoes = { kind: 'sneaker', up: 0xfbf5ea, sole: 0xdddddd, socks: 0xfbf5ea };
     extra = { glasses: true };
+  } else if (kind === 'local'){                                        // a local man: shirt or polo, trousers, often a moustache, often grey
+    const hc = r() < 0.45 ? at([0xd8d8d8, 0xbfbfbf, 0x8a8580], r) : at([0x2b1c14, 0x3a271c, 0x24170f], r);
+    hair = { kind: at(['short', 'short', 'bald', 'buzz', 'cap'], r), color: hc, cap: mix(hc, 0x000000, 0.12), capColor: at([0x2a3550, 0xe8dcc0, 0x5f6a52], r), tie: 0x2a3550 };
+    top = { kind: at(['polo', 'tee', 'polo'], r), color: at([0xfbf5ea, 0x8fb8d8, 0xe8d8a8, 0x5f7a52, 0x2a3550, 0xd86a5a, 0x6b4429], r) };
+    const tc = at([0x2a2a30, 0x3a3f47, 0x5a5048, 0x2a3550], r);
+    bottom = { kind: 'leggings', color: tc, band: mix(tc, 0x000000, 0.25) };       // full-length trousers ('jeans' are the runner's denim shorts)
+    shoes = { kind: 'sneaker', up: at([0x26262c, 0x4a2f22, 0xfbf5ea], r), sole: 0x1e1e22 };
+    extra = { glasses: r() < 0.25, beard: at(['short', 'stubble', 'short', 'none'], r), beardColor: mix(hc, 0x8a8580, 0.3) };
+  } else if (kind === 'rider'){                                        // the motorbike rider: black head to toe, shades
+    hair = { kind: 'short', color: 0x161210, cap: 0x0c0c0e, capColor: 0x161210, tie: 0x161210 };
+    top = { kind: 'tee', color: 0x1e1e22 }; bottom = { kind: 'leggings', color: 0x1a1a1e, band: 0x111114 };
+    shoes = { kind: 'sneaker', up: 0x1a1a1e, sole: 0x2a2a30 };
+    extra = { glasses: true, beard: r() < 0.5 ? 'short' : 'stubble', beardColor: 0x161210 };
   } else if (kind === 'vendor'){
     top = { kind: 'tee', color: at([0xfbf5ea, 0xe8d8a8], r) };
     bottom = { kind: 'jeans', color: 0x2a3550, band: 0x1e2540 };

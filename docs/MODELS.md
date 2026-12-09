@@ -35,7 +35,10 @@ Models you make in MagicaVoxel go through the same builder, so they get the same
 | Sandstone house | the road-side row and the hill | **done** (`jaffahouse-build.js`, 0.2 m, greedy, built in the workers): coursed sandstone, dressed quoins and frames, arched doors, shop arch, pointed windows with shutters, triple arch over an iron balcony, cornices, parapet, domed roof room, bougainvillea; 4 looks, neighbours differ, every other one mirrored; hill houses only build their far levels |
 | Clock tower | landmark across the road | **done** (`clocktower.js`, 0.1 m, greedy, built once in a worker and shared): four storeys, pointed doorway, clock dials, merlons, lantern |
 | Flea-market stall | the market strip | **done** (`stall.js`): awning, voxel kilims, lanterns, antiques, a baked vendor; rugs / lamps / antiques variants |
-| Bakery, spice stall, shisha bar, bell tower, minaret, boats, sea wall | scenery | still the original models (next groups) |
+| Spice stall | the market strip | **done** (`stall.js` variant 3): burlap sacks with spice cones, a kilim, the vendor |
+| Bakery, shisha bar, bell tower, minaret, fishing boats, sea-wall rocks, street lamp | scenery | **done** (`jaffaprops.js`): bakery and bell tower/minaret at 0.2 m greedy; shisha bar with seated cast members; boats in 4 colourways; each has a 2x-coarser far level |
+| Palms | promenade and hill | **done**: the voxel palm, height drawn as before |
+| Obstacles | crates, café set, kilim line, produce cart + vendor, smokers, shesh-besh, motorbike + rider | **done** (`obstacles/jaffa-obstacles.js`, 0.05 m): same `rnd()` draws as the old ones; people come from a cached cast of six locals; props switch to a 0.1 m far level; smokers have soft transparent puffs |
 
 ## Better made by you in MagicaVoxel
 
