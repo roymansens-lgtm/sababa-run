@@ -15,10 +15,11 @@ function makeGate(toD){
   scaleUV(L.geometry, lw, 17); scaleUV(R.geometry, rw, 17);
   return g;
 }
-function clearGate(){ if(gate){ scene.remove(gate); gate = null; } gateFor = -1; }
+const dropGate = () => { scene.remove(gate); gate.traverse(o => o.isMesh && o.geometry.dispose()); gate = null; };   // its two walls are made for each gateway
+function clearGate(){ if(gate) dropGate(); gateFor = -1; }
 /* moves the gateway with the world; called every frame */
 function updateGate(d){
-  if(gate){ gate.position.z += d; if(gate.position.z > 30){ scene.remove(gate); gate = null; } }
+  if(gate){ gate.position.z += d; if(gate.position.z > 30) dropGate(); }
 }
 /* while running, drops a gateway ahead of the next district boundary */
 function maybeSpawnGate(){

@@ -3,7 +3,9 @@ import * as THREE from 'three';
 /* ================= helpers ================= */
 const matCache = {};
 const M = (c, r=0.8, m=0) => matCache[c+'_'+r+'_'+m] ||= new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m});
-const box = (w,h,d,mat) => new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+// one shared geometry per box size: obstacles are made all run long, and a new geometry each time would stay on the GPU
+const BOX_GEO = new Map();
+const box = (w,h,d,mat) => { const k = w+'|'+h+'|'+d; let g = BOX_GEO.get(k); if(!g){ g = new THREE.BoxGeometry(w,h,d); BOX_GEO.set(k, g); } return new THREE.Mesh(g, mat); };
 function put(parent, mesh, x=0, y=0, z=0){ mesh.position.set(x,y,z); parent.add(mesh); return mesh; }
 function grp(parent, x=0, y=0, z=0){ const g = new THREE.Group(); g.position.set(x,y,z); parent.add(g); return g; }
 function canvasTex(w, h, draw){

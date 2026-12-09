@@ -14,7 +14,7 @@ import { owned } from '../shop/catalog.js';
 import { runner, blob, heldShield } from '../player/player.js';
 import { runnerPose, applyPose } from '../player/runner.js';
 import { PODIUM_TOP } from '../ui/shop-ui.js';
-import { obstacles, SPAWN_Z, spawnRow } from '../obstacles/spawn.js';
+import { obstacles, SPAWN_Z, spawnRow, dropObstacle } from '../obstacles/spawn.js';
 import { coins, gemObjs, pickups, power, grantPower, meterAdd, updatePowerHud } from '../pickups/pickups.js';
 import { die } from './flow.js';
 
@@ -63,14 +63,14 @@ function frame(now){
     const o = obstacles[i];
     o.mesh.position.z += d + (G.state === 'run' || G.state === 'title' ? (o.extra || 0) * dt : 0);
     if(o.anim){ o.t += dt; o.anim(o.t); }
-    if(o.mesh.position.z - o.len/2 > 12){ scene.remove(o.mesh); obstacles.splice(i,1); continue; }
+    if(o.mesh.position.z - o.len/2 > 12){ dropObstacle(o); obstacles.splice(i,1); continue; }
     if(G.state === 'run'){
       const z = o.mesh.position.z;
       if(Math.abs(o.mesh.position.x - G.px) < 1.15 && z - o.len/2 < 0.35 && z + o.len/2 > -0.35){
         const hit = o.kind === 'block' || (o.kind === 'low' && G.py < o.h) || (o.kind === 'high' && !sliding);
         if(hit){
-          if(power.boostT > 0 || power.graceT > 0){ scene.remove(o.mesh); obstacles.splice(i,1); sfx('smash'); G.shake = 0.15; continue; }
-          if(power.shield){ power.shield = false; power.graceT = 1.2; heldShield.shatter(); scene.remove(o.mesh); obstacles.splice(i,1); sfx('shieldHit'); G.shake = 0.25; updatePowerHud(); continue; }
+          if(power.boostT > 0 || power.graceT > 0){ dropObstacle(o); obstacles.splice(i,1); sfx('smash'); G.shake = 0.15; continue; }
+          if(power.shield){ power.shield = false; power.graceT = 1.2; heldShield.shatter(); dropObstacle(o); obstacles.splice(i,1); sfx('shieldHit'); G.shake = 0.25; updatePowerHud(); continue; }
           die();
         }
       }
@@ -100,7 +100,8 @@ function frame(now){
   }
 
   for(let i=pickups.length-1;i>=0;i--){
-    const q = pickups[i]; q.mesh.position.z += d; if(q.type === 'shield') q.icon.rotation.y = Math.sin(clock*1.6)*0.45; else q.icon.rotation.y += dt*2.5;   // the star sways gently, always facing you q.icon.position.y = 1.15 + Math.sin(clock*4)*0.08;
+    const q = pickups[i]; q.mesh.position.z += d; if(q.type === 'shield') q.icon.rotation.y = Math.sin(clock*1.6)*0.45; else q.icon.rotation.y += dt*2.5;   // the star sways gently, always facing you
+    q.icon.position.y = 1.15 + Math.sin(clock*4)*0.08;
     if(q.mesh.position.z > 10){ scene.remove(q.mesh); pickups.splice(i,1); continue; }
     if(G.state === 'run' && Math.abs(q.mesh.position.x - G.px) < 1.0 && Math.abs(q.mesh.position.z) < 0.9 && G.py < 2.4){
       scene.remove(q.mesh); pickups.splice(i,1);

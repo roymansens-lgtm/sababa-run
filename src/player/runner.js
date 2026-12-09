@@ -342,11 +342,16 @@ const PARTS = {
 /* which style pieces each part depends on (for the cache key) */
 const DEPS = { head: ['hair', 'skin', 'face'], torso: ['top', 'skin'], pelvis: ['bottom', 'skin'], upper: ['top', 'skin', 'face'], fore: ['skin', 'face'],
   thigh: ['bottom', 'skin'], shin: ['bottom', 'skin', 'shoes'], foot: ['shoes', 'skin'] };
-const CACHE = new Map();
+/* The cache is capped: the people on the street get random colours, so over a long run it would keep growing (memory
+   and GPU). The least recently used parts go first and are freed; a part still on someone gets re-uploaded when drawn.
+   The cap is well above what the load-time rehearsal of the first run puts in. */
+const CACHE = new Map(), CACHE_MAX = 1200;
 function partGeo(name, st, side = ''){
   const key = name + side + JSON.stringify(DEPS[name].map(d => st[d]));
   let g = CACHE.get(key);
-  if (!g){ g = PARTS[name](st, side); CACHE.set(key, g); }
+  if (g){ CACHE.delete(key); CACHE.set(key, g); return g; }        // most recently used goes to the end
+  g = PARTS[name](st, side); CACHE.set(key, g);
+  if (CACHE.size > CACHE_MAX){ const [k0, g0] = CACHE.entries().next().value; CACHE.delete(k0); g0.dispose(); }
   return g;
 }
 

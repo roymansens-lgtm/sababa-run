@@ -10,6 +10,15 @@ const { makeScooter, makeScooterRider, makeLounger, makeMatkot, makeCafe, makeCy
   makeJogger, makeCrates, makeRugLine, makeCart, makeJoggerGroup, makeEbike, makeKioskObstacle, makeSmokers, makeMotoRider } = F;
 
 const obstacles = [];
+/* GPU memory: the people on the Tayelet and Rothschild are built fresh for every obstacle, so their geometry has to be
+   freed when the obstacle is gone, or a long run slowly fills the GPU. Cached models are shared by many obstacles and
+   must stay: every geometry counts the obstacles it has been part of, and only one used by a single obstacle is freed. */
+const USES = new WeakMap();
+function trackSpawn(obj){ const seen = new Set(); obj.traverse(o => { if (o.geometry && !seen.has(o.geometry)){ seen.add(o.geometry); USES.set(o.geometry, (USES.get(o.geometry) || 0) + 1); } }); }
+function dropObstacle(o){
+  scene.remove(o.mesh);
+  const seen = new Set(); o.mesh.traverse(m => { const g = m.geometry; if (g && !seen.has(g)){ seen.add(g); if (USES.get(g) === 1) g.dispose(); } });
+}
 let prevOpen = [true, true, true];
 const SPAWN_Z = -120;
 function spawnRow(z){
@@ -37,7 +46,7 @@ function spawnRow(z){
     }
     o.lane = lane; o.t = rnd()*10;
     o.mesh.position.set(LANES[lane], 0, z - o.len/2);
-    scene.add(o.mesh); obstacles.push(o);
+    scene.add(o.mesh); obstacles.push(o); trackSpawn(o.mesh);
     if(o.kind === 'block') open[lane] = false;
   }
   if(rnd() < 0.11 && pickups.length === 0 && G.state === 'run'){
@@ -57,4 +66,4 @@ function spawnRow(z){
 }
 function resetSpawn(){ prevOpen = [true,true,true]; }
 
-export { obstacles, SPAWN_Z, spawnRow, resetSpawn };
+export { obstacles, SPAWN_Z, spawnRow, resetSpawn, trackSpawn, dropObstacle };

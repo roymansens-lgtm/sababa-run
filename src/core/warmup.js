@@ -18,7 +18,7 @@ import { bauhausReady } from '../world/models/bauhaus.js';
 import * as F from '../obstacles/factories.js';
 import * as J from '../obstacles/jaffa-obstacles.js';
 import { makeCoin, makeGem, makePowerup, coins, gemObjs, pickups } from '../pickups/pickups.js';
-import { obstacles, spawnRow, resetSpawn } from '../obstacles/spawn.js';
+import { obstacles, spawnRow, resetSpawn, trackSpawn } from '../obstacles/spawn.js';
 import { world } from '../world/chunks.js';
 import { G } from '../game/state.js';
 
@@ -29,7 +29,8 @@ function buildSamples(){
   J.prewarmJaffa();                                     // the Jaffa obstacles' cast of people and riders
   for (const [M, k] of [...Object.keys(F).map(k => [F, k]), ...Object.keys(J).map(k => [J, k])]){   // every obstacle factory, Jaffa's too
     if (!/^make/.test(k) || typeof M[k] !== 'function') continue;
-    try { const o = M[k](); if (o && o.mesh) list.push(o.mesh); } catch (e){ /* a sample that can't be built alone is just skipped */ }
+    try { const o = M[k](); if (o && o.mesh){ list.push(o.mesh); trackSpawn(o.mesh); } }   // counted, so cached models count as shared
+    catch (e){ /* a sample that can't be built alone is just skipped */ }
   }
   for (const t of ['shield', 'magnet', 'boost']) list.push(makePowerup(t).mesh);
   list.push(makeCoin(), makeGem());

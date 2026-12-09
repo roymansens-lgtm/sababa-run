@@ -22,7 +22,7 @@ import { startLoop } from './game/loop.js';
 import { soundState } from './sound.js';
 import { warmup } from './core/warmup.js';
 import { $ } from './ui/dom.js';
-import { scene } from './core/scene.js';
+import { scene, renderer } from './core/scene.js';
 import { G } from './game/state.js';
 import { LANES } from './world/chunks.js';
 import { obstacles } from './obstacles/spawn.js';
@@ -48,7 +48,7 @@ startLoop();
    on the GPU. window.__loading is also what the test tools wait for. */
 window.__loading = true;
 // dev-only test hook (the regression harness's power-up check uses it); not in production builds
-if (import.meta.env.DEV) window.__game = { G, power, coins, pickups, obstacles, scene, LANES, makeCoin, makePowerup, grantPower, factories: F, sound: soundState };
+if (import.meta.env.DEV) window.__game = { renderer, G, power, coins, pickups, obstacles, scene, LANES, makeCoin, makePowerup, grantPower, factories: F, sound: soundState };
 const play = $('startBtn'), shopBtn = $('shopBtn');
 play.disabled = true; play.classList.add('loading'); if (shopBtn) shopBtn.disabled = true;
 const t0 = performance.now();

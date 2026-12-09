@@ -28,8 +28,10 @@ const coinMats = [coinSide, coinFace, coinFace];
 const gemGeo = new THREE.OctahedronGeometry(0.34, 0); gemGeo.scale(1, 1.25, 1); VOX_KEEP.add(gemGeo); VOX_KEEP.add(coinGeo);
 const gemMat = new THREE.MeshStandardMaterial({color:0x5fe3ff, roughness:0.12, metalness:0.3, emissive:0x1a7fd6, emissiveIntensity:0.55, flatShading:true});
 const gemObjs = [];
+const gemRingGeo = new THREE.TorusGeometry(0.5, 0.03, 6, 28), gemRingMat = new THREE.MeshBasicMaterial({color:0xbff6ff, transparent:true, opacity:.7});
+const powRingGeo = new THREE.TorusGeometry(0.55, 0.05, 8, 32), powRingMat = new THREE.MeshBasicMaterial({color:0xfff2a0});   // shared: pickups are made all run long
 function makeGem(){ const g = new THREE.Group(); g.add(new THREE.Mesh(gemGeo, gemMat));
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 6, 28), new THREE.MeshBasicMaterial({color:0xbff6ff, transparent:true, opacity:.7})); g.add(ring); g.userData.ring = ring; g.scale.setScalar(1.7); return g; }
+  const ring = new THREE.Mesh(gemRingGeo, gemRingMat); g.add(ring); g.userData.ring = ring; g.scale.setScalar(1.7); return g; }
 function makeCoin(){ const g = new THREE.Group(); g.add(new THREE.Mesh(coinGeo, coinMats)); g.scale.setScalar(1.75); return g; }
 const coins = [];
 
@@ -38,7 +40,7 @@ const pickups = [];
 const power = {shield:false, magnetT:0, boostT:0, graceT:0};
 function makePowerup(type){
   const g = new THREE.Group(), icon = grp(g, 0, 1.35, 0); icon.scale.setScalar(1.75);
-  const ring = put(icon, new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 8, 32), new THREE.MeshBasicMaterial({color:0xfff2a0})), 0, 0, 0);
+  const ring = put(icon, new THREE.Mesh(powRingGeo, powRingMat), 0, 0, 0);
   if(type === 'shield'){                                   // voxel shield with the Star of David (see shield.js)
     icon.add(shieldModel());
   } else if(type === 'magnet'){                            // neon pink short leggings
