@@ -3,6 +3,8 @@
 A voxel-style 3D endless runner along the Tel Aviv seafront, built with Three.js and Vite.
 Run through the Tayelet, Rothschild and Jaffa; dodge e-bikes, joggers and matkot rallies; collect shekels and diamonds.
 
+**Play it:** https://roymansens-lgtm.github.io/sababa-run/ (published by `.github/workflows/pages.yml` on every push to `main`)
+
 ## Run it
 
 ```bash
