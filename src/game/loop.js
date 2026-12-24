@@ -28,6 +28,7 @@ let clock = 0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now; clock += dt;
+  if(import.meta.env.DEV && window.__photo && window.__photo.pre(dt)) return;   // dev-only photo mode (?photo=1): frozen, it draws the frame itself
   if(G.state === 'pause'){ updateSound(districtAt(world.dist), G.state); render(); return; }
 
   const sp = G.state === 'shop' ? 0 : G.state === 'title' ? 7 : G.state === 'run' ? G.speed * (power.boostT > 0 ? 1.6 : 1) : Math.max(0, G.speed * (1 - G.deadT*3));

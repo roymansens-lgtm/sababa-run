@@ -49,6 +49,8 @@ startLoop();
 window.__loading = true;
 // dev-only test hook (the regression harness's power-up check uses it); not in production builds
 if (import.meta.env.DEV) window.__game = { renderer, G, power, coins, pickups, obstacles, scene, LANES, makeCoin, makePowerup, grantPower, factories: F, sound: soundState };
+// dev-only photo mode for case-study captures (?photo=1); not in production builds
+if (import.meta.env.DEV && new URLSearchParams(location.search).get('photo') === '1') import('./dev/photo.js');
 const play = $('startBtn'), shopBtn = $('shopBtn');
 play.disabled = true; play.classList.add('loading'); if (shopBtn) shopBtn.disabled = true;
 const t0 = performance.now();

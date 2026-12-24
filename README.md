@@ -158,3 +158,25 @@ The `music` scenario (dev build only) starts the sound, then takes the run throu
 
 - `node tools/soak.cjs <port> low 3600 1` (dev build): a 3.6 km run through every district plus a crash-and-restart, reporting frame times, JS heap and GPU memory along the way. GPU geometry should level off (about 1,000–1,450 on a phone profile); a steady climb means something is not being freed.
 - `node tools/flows.cjs <port>` (dev build): clicks through every screen (shop, buying, pause, sound, game over, restart, menu, reload, broken or blocked saves, phone held sideways) and prints PASS / FAIL per check.
+
+## Photo mode (case-study captures)
+
+Dev build only: open `http://localhost:5173/?photo=1`. It is never in the production build (the build output is identical with or without it).
+
+| Key | Does |
+| --- | --- |
+| `1` | gameplay camera, as in the game |
+| `2` | low hero angle behind and beside the runner |
+| `3` | isometric 3/4 overview of the street |
+| `4` | side-on orthographic (diorama) |
+| `5` | top-down |
+| `F` or `0` | freeze or unfreeze (1–5 freeze too; the HUD hides while frozen) |
+| `P` | save a PNG at 2× device resolution |
+| `T` | the same with a transparent background (sky, fog and ground cleared) |
+| `[` `]` | previous or next district (Tayelet, Rothschild, Jaffa) |
+| `U` | show or hide the HUD and menus |
+| `Shift+A` | autopilot on or off (you can't crash in photo mode) |
+
+Drag to orbit a frozen view and use the wheel to zoom. In Rothschild, views 3 and 4 cut away the building row nearest the camera, like a diorama cross-section.
+
+`node tools/case-study-capture.cjs <port> [sections]` drives photo mode headless and writes everything to `case-study-assets/` (git-ignored). That covers world shots, the character turnaround and poses, every shop look, every obstacle and pickup, UI screens on desktop and phone, panoramic side strips, big pixel-edged action cutouts, gameplay loops and `palette.json`. It also writes `index.html`, a contact sheet of every file, and `report.json` with the size and automatic checks for each file.

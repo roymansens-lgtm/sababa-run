@@ -229,4 +229,4 @@ renderer.info.autoReset = false;      // count draw calls for the whole frame (s
 function render(){ renderer.info.reset(); if (direct) renderer.render(scene, camera); else composer.render(); }
 if (import.meta.env.DEV) window.__sababa = { renderer, scene, camera, quality, get direct(){ return direct; } };
 
-export { quality, setupStaticShadows, tagDynamic, castShadows, updateLighting, render, skyDome };
+export { quality, setupStaticShadows, tagDynamic, castShadows, updateLighting, render, skyDome, gradePass, LOOKS };

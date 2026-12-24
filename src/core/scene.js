@@ -3,8 +3,10 @@ import './voxelize.js';
 
 /* ================= setup ================= */
 const SKY = 0x8fd6ff;
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+// dev-only photo mode (?photo=1, see src/dev/photo.js) needs a readable, see-through canvas; the normal build is unchanged
+const PHOTO = import.meta.env.DEV && new URLSearchParams(location.search).get('photo') === '1';
+const renderer = new THREE.WebGLRenderer(PHOTO ? {antialias:true, alpha:true, preserveDrawingBuffer:true} : {antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHOTO ? 3 : 2));
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.toneMappingExposure = 1.0;
 document.body.prepend(renderer.domElement);
