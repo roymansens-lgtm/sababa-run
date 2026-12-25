@@ -1,0 +1,361 @@
+{
+  "tayelet": {
+    "materials": [
+      {
+        "hex": "#2aa6c4",
+        "share": 15.9,
+        "usedIn": [
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#ffffff",
+        "share": 12.5,
+        "usedIn": [
+          "buildings & trees",
+          "traffic",
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#d6cfc4",
+        "share": 11.9,
+        "usedIn": [
+          "sea & beach",
+          "ground & paving",
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#f2dcb0",
+        "share": 10.7,
+        "usedIn": [
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#3b3b40",
+        "share": 8.7,
+        "usedIn": [
+          "ground & paving"
+        ]
+      },
+      {
+        "hex": "#c4bcb0",
+        "share": 5.4,
+        "usedIn": [
+          "sea & beach",
+          "traffic"
+        ]
+      },
+      {
+        "hex": "#4c4c52",
+        "share": 4.4,
+        "usedIn": [
+          "ground & paving"
+        ]
+      },
+      {
+        "hex": "#c8955a",
+        "share": 4.1,
+        "usedIn": [
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#9fb4c4",
+        "share": 3.5,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#1d2630",
+        "share": 3,
+        "usedIn": [
+          "traffic"
+        ]
+      },
+      {
+        "hex": "#7c634d",
+        "share": 2.2,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#4a8a44",
+        "share": 2.2,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#5cb85c",
+        "share": 2.1,
+        "usedIn": [
+          "ground & paving"
+        ]
+      },
+      {
+        "hex": "#7e9244",
+        "share": 1.8,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      }
+    ],
+    "light": {
+      "skyTop": "#3f9de8",
+      "skyHorizon": "#ffe2bf",
+      "sunGlow": "#ffd9a0",
+      "sun": "#ffd8a8",
+      "fog": "#f7dfc2",
+      "skyFill": "#d6eaff",
+      "groundBounce": "#f2dcbc",
+      "sunDisc": "#ffe6b0"
+    }
+  },
+  "rothschild": {
+    "materials": [
+      {
+        "hex": "#b9ad9c",
+        "share": 13.5,
+        "usedIn": [
+          "street props & people"
+        ]
+      },
+      {
+        "hex": "#f4e9d5",
+        "share": 12.9,
+        "usedIn": [
+          "buildings & trees",
+          "traffic"
+        ]
+      },
+      {
+        "hex": "#3b3b40",
+        "share": 11.9,
+        "usedIn": [
+          "ground & paving",
+          "street props & people"
+        ]
+      },
+      {
+        "hex": "#d2cbc0",
+        "share": 11.7,
+        "usedIn": [
+          "buildings & trees",
+          "ground & paving",
+          "street props & people"
+        ]
+      },
+      {
+        "hex": "#718cad",
+        "share": 8.1,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#2a4b2b",
+        "share": 6.9,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#3f6a3a",
+        "share": 6.7,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#9a9088",
+        "share": 4.2,
+        "usedIn": [
+          "street props & people",
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#548446",
+        "share": 3.6,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#faf6ed",
+        "share": 3.5,
+        "usedIn": [
+          "buildings & trees",
+          "traffic"
+        ]
+      },
+      {
+        "hex": "#95b2d1",
+        "share": 3.5,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#1d2630",
+        "share": 2.5,
+        "usedIn": [
+          "traffic"
+        ]
+      },
+      {
+        "hex": "#7d7163",
+        "share": 1.9,
+        "usedIn": [
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#d8c7a6",
+        "share": 1.6,
+        "usedIn": [
+          "ground & paving"
+        ]
+      }
+    ],
+    "light": {
+      "skyTop": "#4f9fe0",
+      "skyHorizon": "#ffd8ac",
+      "sunGlow": "#ffcf96",
+      "sun": "#ffd09a",
+      "fog": "#f2d7b2",
+      "skyFill": "#cdd9e6",
+      "groundBounce": "#e4cfa6",
+      "sunDisc": "#ffeccc"
+    }
+  },
+  "jaffa": {
+    "materials": [
+      {
+        "hex": "#c9a978",
+        "share": 28.8,
+        "usedIn": [
+          "buildings & trees",
+          "sea & beach",
+          "ground & paving"
+        ]
+      },
+      {
+        "hex": "#e1cba2",
+        "share": 18.5,
+        "usedIn": [
+          "buildings & trees",
+          "sea & beach",
+          "ground & paving"
+        ]
+      },
+      {
+        "hex": "#2a9cc2",
+        "share": 12,
+        "usedIn": [
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#3b3b40",
+        "share": 7.1,
+        "usedIn": [
+          "ground & paving",
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#f5e9ce",
+        "share": 3.6,
+        "usedIn": [
+          "buildings & trees",
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#6e6a62",
+        "share": 2.5,
+        "usedIn": [
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#6b4a34",
+        "share": 2.1,
+        "usedIn": [
+          "sea & beach",
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#8a6a4c",
+        "share": 2,
+        "usedIn": [
+          "sea & beach",
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#b3976d",
+        "share": 1.9,
+        "usedIn": [
+          "ground & paving",
+          "buildings & trees"
+        ]
+      },
+      {
+        "hex": "#d2cbc0",
+        "share": 1.6,
+        "usedIn": [
+          "ground & paving"
+        ]
+      },
+      {
+        "hex": "#fefefe",
+        "share": 1.5,
+        "usedIn": [
+          "sea & beach",
+          "traffic"
+        ]
+      },
+      {
+        "hex": "#dbbc85",
+        "share": 1.4,
+        "usedIn": [
+          "buildings & trees",
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#4c4c52",
+        "share": 1.4,
+        "usedIn": [
+          "ground & paving",
+          "sea & beach"
+        ]
+      },
+      {
+        "hex": "#1a1a1e",
+        "share": 1.2,
+        "usedIn": [
+          "traffic"
+        ]
+      }
+    ],
+    "light": {
+      "skyTop": "#4f86d2",
+      "skyHorizon": "#ffbf98",
+      "sunGlow": "#ffa468",
+      "sun": "#ffc488",
+      "fog": "#f7c9a0",
+      "skyFill": "#c3c8e2",
+      "groundBounce": "#f0c48c",
+      "sunDisc": "#ffcf86"
+    }
+  }
+}

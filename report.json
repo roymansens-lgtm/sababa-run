@@ -1,0 +1,1002 @@
+{
+ "files": {
+  "character-turn-0.png": {
+   "section": "character",
+   "angle": 0,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.187,
+   "lumaSD": 61.6,
+   "edge": 0,
+   "flags": []
+  },
+  "character-turn-45.png": {
+   "section": "character",
+   "angle": 45,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.19,
+   "lumaSD": 60.7,
+   "edge": 0,
+   "flags": []
+  },
+  "character-turn-90.png": {
+   "section": "character",
+   "angle": 90,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.103,
+   "lumaSD": 67.2,
+   "edge": 0,
+   "flags": []
+  },
+  "character-turn-135.png": {
+   "section": "character",
+   "angle": 135,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.188,
+   "lumaSD": 74.7,
+   "edge": 0,
+   "flags": []
+  },
+  "character-turn-180.png": {
+   "section": "character",
+   "angle": 180,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.185,
+   "lumaSD": 66.1,
+   "edge": 0,
+   "flags": []
+  },
+  "character-turn-225.png": {
+   "section": "character",
+   "angle": 225,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.188,
+   "lumaSD": 62.9,
+   "edge": 0,
+   "flags": []
+  },
+  "character-turn-270.png": {
+   "section": "character",
+   "angle": 270,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.103,
+   "lumaSD": 65.3,
+   "edge": 0,
+   "flags": []
+  },
+  "character-turn-315.png": {
+   "section": "character",
+   "angle": 315,
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.19,
+   "lumaSD": 71,
+   "edge": 0,
+   "flags": []
+  },
+  "character-pose-run.png": {
+   "section": "character",
+   "pose": "run",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.127,
+   "lumaSD": 62.1,
+   "edge": 0,
+   "flags": []
+  },
+  "character-pose-jump.png": {
+   "section": "character",
+   "pose": "jump",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.153,
+   "lumaSD": 60.2,
+   "edge": 0,
+   "flags": []
+  },
+  "character-pose-slide.png": {
+   "section": "character",
+   "pose": "slide",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.125,
+   "lumaSD": 68.1,
+   "edge": 0,
+   "flags": []
+  },
+  "character-pose-fall.png": {
+   "section": "character",
+   "pose": "fall",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.08,
+   "lumaSD": 71.6,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-delivery-ebike.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.187,
+   "lumaSD": 66.1,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-scooter.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.104,
+   "lumaSD": 73.3,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-scooter-rider.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.159,
+   "lumaSD": 67.2,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jogger.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.132,
+   "lumaSD": 46.5,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jogger-group.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.165,
+   "lumaSD": 66.2,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-cyclist.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.15,
+   "lumaSD": 52.4,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-matkot-players.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.175,
+   "lumaSD": 68,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-sun-lounger.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.196,
+   "lumaSD": 18.8,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-cafe-table.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.188,
+   "lumaSD": 89.7,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-petanque.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.132,
+   "lumaSD": 56.5,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-kiosk.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.248,
+   "lumaSD": 66.2,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-worksite.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.164,
+   "lumaSD": 26,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jaffa-crates.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.276,
+   "lumaSD": 22.9,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jaffa-cafe.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.118,
+   "lumaSD": 34.6,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jaffa-kilims.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.173,
+   "lumaSD": 53.8,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jaffa-fruit-cart.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.176,
+   "lumaSD": 41.5,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jaffa-smokers.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.174,
+   "lumaSD": 72.9,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jaffa-shesh-besh.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.24,
+   "lumaSD": 61.4,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-jaffa-moto-rider.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.167,
+   "lumaSD": 47.4,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-coin.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.331,
+   "lumaSD": 32.6,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-diamond.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.135,
+   "lumaSD": 24.2,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-powerup-shield.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.215,
+   "lumaSD": 68.6,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-powerup-magnet.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.217,
+   "lumaSD": 70.6,
+   "edge": 0,
+   "flags": []
+  },
+  "prop-powerup-boost.png": {
+   "section": "props",
+   "w": 1024,
+   "h": 1024,
+   "coverage": 0.166,
+   "lumaSD": 74.5,
+   "edge": 0,
+   "flags": []
+  },
+  "world-tayelet-1.png": {
+   "section": "worlds",
+   "district": "tayelet",
+   "preset": 1,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 67.3,
+   "edge": 800,
+   "flags": []
+  },
+  "world-tayelet-2.png": {
+   "section": "worlds",
+   "district": "tayelet",
+   "preset": 2,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 60.1,
+   "edge": 800,
+   "flags": []
+  },
+  "world-tayelet-3.png": {
+   "section": "worlds",
+   "district": "tayelet",
+   "preset": 3,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 57.7,
+   "edge": 800,
+   "flags": []
+  },
+  "world-tayelet-4.png": {
+   "section": "worlds",
+   "district": "tayelet",
+   "preset": 4,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 51.9,
+   "edge": 800,
+   "flags": []
+  },
+  "world-tayelet-5.png": {
+   "section": "worlds",
+   "district": "tayelet",
+   "preset": 5,
+   "extra": true,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 54.9,
+   "edge": 800,
+   "flags": []
+  },
+  "world-tayelet-vertical.png": {
+   "section": "worlds",
+   "district": "tayelet",
+   "preset": 2,
+   "w": 1080,
+   "h": 1350,
+   "coverage": 1,
+   "lumaSD": 51.9,
+   "edge": 1152,
+   "flags": []
+  },
+  "world-rothschild-1.png": {
+   "section": "worlds",
+   "district": "rothschild",
+   "preset": 1,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 60.9,
+   "edge": 800,
+   "flags": []
+  },
+  "world-rothschild-2.png": {
+   "section": "worlds",
+   "district": "rothschild",
+   "preset": 2,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 64.4,
+   "edge": 800,
+   "flags": []
+  },
+  "world-rothschild-3.png": {
+   "section": "worlds",
+   "district": "rothschild",
+   "preset": 3,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 64.2,
+   "edge": 800,
+   "flags": []
+  },
+  "world-rothschild-4.png": {
+   "section": "worlds",
+   "district": "rothschild",
+   "preset": 4,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 60.8,
+   "edge": 800,
+   "flags": []
+  },
+  "world-rothschild-5.png": {
+   "section": "worlds",
+   "district": "rothschild",
+   "preset": 5,
+   "extra": true,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 59.9,
+   "edge": 800,
+   "flags": []
+  },
+  "world-rothschild-vertical.png": {
+   "section": "worlds",
+   "district": "rothschild",
+   "preset": 2,
+   "w": 1080,
+   "h": 1350,
+   "coverage": 1,
+   "lumaSD": 68.9,
+   "edge": 1152,
+   "flags": []
+  },
+  "world-jaffa-1.png": {
+   "section": "worlds",
+   "district": "jaffa",
+   "preset": 1,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 50.7,
+   "edge": 800,
+   "flags": []
+  },
+  "world-jaffa-2.png": {
+   "section": "worlds",
+   "district": "jaffa",
+   "preset": 2,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 44.6,
+   "edge": 800,
+   "flags": []
+  },
+  "world-jaffa-3.png": {
+   "section": "worlds",
+   "district": "jaffa",
+   "preset": 3,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 43.2,
+   "edge": 800,
+   "flags": []
+  },
+  "world-jaffa-4.png": {
+   "section": "worlds",
+   "district": "jaffa",
+   "preset": 4,
+   "extra": false,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 49.6,
+   "edge": 800,
+   "flags": []
+  },
+  "world-jaffa-5.png": {
+   "section": "worlds",
+   "district": "jaffa",
+   "preset": 5,
+   "extra": true,
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 36.4,
+   "edge": 800,
+   "flags": []
+  },
+  "world-jaffa-vertical.png": {
+   "section": "worlds",
+   "district": "jaffa",
+   "preset": 2,
+   "w": 1080,
+   "h": 1350,
+   "coverage": 1,
+   "lumaSD": 41.9,
+   "edge": 1152,
+   "flags": []
+  },
+  "character-skin-tee_white.png": {
+   "section": "skins",
+   "slot": "top",
+   "item": "Classic Tee",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 59.4,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-tee_yellow.png": {
+   "section": "skins",
+   "slot": "top",
+   "item": "Sunny Tee",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 52.5,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-tee_blue.png": {
+   "section": "skins",
+   "slot": "top",
+   "item": "Sea Blue Tee",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 48.8,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-tank_white.png": {
+   "section": "skins",
+   "slot": "top",
+   "item": "White Tank",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.2,
+   "lumaSD": 56.4,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-tank_black.png": {
+   "section": "skins",
+   "slot": "top",
+   "item": "Black Tank",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.2,
+   "lumaSD": 55.2,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-crop_pink.png": {
+   "section": "skins",
+   "slot": "top",
+   "item": "Neon Pink Crop",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.2,
+   "lumaSD": 50.2,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-crop_lime.png": {
+   "section": "skins",
+   "slot": "top",
+   "item": "Lime Crop",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.2,
+   "lumaSD": 51.2,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-jeans.png": {
+   "section": "skins",
+   "slot": "bottom",
+   "item": "Denim Shorts",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 59.4,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-shorts_teal.png": {
+   "section": "skins",
+   "slot": "bottom",
+   "item": "Teal Shorts",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 59.2,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-shorts_red.png": {
+   "section": "skins",
+   "slot": "bottom",
+   "item": "Lifeguard Red",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 59.6,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-shorts_black.png": {
+   "section": "skins",
+   "slot": "bottom",
+   "item": "Black Shorts",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 67.1,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-leggings_black.png": {
+   "section": "skins",
+   "slot": "bottom",
+   "item": "Black Leggings",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.2,
+   "lumaSD": 68.9,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-leggings_pink.png": {
+   "section": "skins",
+   "slot": "bottom",
+   "item": "Neon Pink Leggings",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.2,
+   "lumaSD": 59.2,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-curls.png": {
+   "section": "skins",
+   "slot": "hair",
+   "item": "Curly Fade",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 59.4,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-buzz.png": {
+   "section": "skins",
+   "slot": "hair",
+   "item": "Buzz Cut",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.19,
+   "lumaSD": 54.6,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-long.png": {
+   "section": "skins",
+   "slot": "hair",
+   "item": "Long Curls",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.205,
+   "lumaSD": 60.7,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-blonde.png": {
+   "section": "skins",
+   "slot": "hair",
+   "item": "Long Blonde",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.205,
+   "lumaSD": 50,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-pink_curls.png": {
+   "section": "skins",
+   "slot": "hair",
+   "item": "Pink Curls",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 50,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-silver.png": {
+   "section": "skins",
+   "slot": "hair",
+   "item": "Silver Waves",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.205,
+   "lumaSD": 51.6,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-sandals.png": {
+   "section": "skins",
+   "slot": "shoes",
+   "item": "Sandals",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 59.4,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-white.png": {
+   "section": "skins",
+   "slot": "shoes",
+   "item": "White Sneakers",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 61.3,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-black.png": {
+   "section": "skins",
+   "slot": "shoes",
+   "item": "Black Sneakers",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 62,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-neon.png": {
+   "section": "skins",
+   "slot": "shoes",
+   "item": "Neon Runners",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 58.5,
+   "edge": 0,
+   "flags": []
+  },
+  "character-skin-gold.png": {
+   "section": "skins",
+   "slot": "shoes",
+   "item": "Gold Runners",
+   "w": 2048,
+   "h": 2048,
+   "coverage": 0.203,
+   "lumaSD": 60.7,
+   "edge": 0,
+   "flags": []
+  },
+  "ui-start-desktop.png": {
+   "section": "ui",
+   "screen": "start",
+   "device": "desktop",
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 38.6,
+   "edge": 800,
+   "flags": []
+  },
+  "ui-shop-desktop.png": {
+   "section": "ui",
+   "screen": "shop",
+   "device": "desktop",
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 45.2,
+   "edge": 800,
+   "flags": []
+  },
+  "palette.json": {
+   "section": "data"
+  },
+  "ui-hud-desktop.png": {
+   "section": "ui",
+   "screen": "hud",
+   "device": "desktop",
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 63.4,
+   "edge": 800,
+   "flags": []
+  },
+  "ui-gameover-desktop.png": {
+   "section": "ui",
+   "screen": "gameover",
+   "device": "desktop",
+   "w": 2560,
+   "h": 1440,
+   "coverage": 1,
+   "lumaSD": 55.9,
+   "edge": 800,
+   "flags": []
+  },
+  "ui-start-mobile.png": {
+   "section": "ui",
+   "screen": "start",
+   "device": "mobile",
+   "w": 1170,
+   "h": 2532,
+   "coverage": 1,
+   "lumaSD": 58.5,
+   "edge": 1620,
+   "flags": []
+  },
+  "ui-shop-mobile.png": {
+   "section": "ui",
+   "screen": "shop",
+   "device": "mobile",
+   "w": 1170,
+   "h": 2532,
+   "coverage": 1,
+   "lumaSD": 66.1,
+   "edge": 1620,
+   "flags": []
+  },
+  "ui-hud-mobile.png": {
+   "section": "ui",
+   "screen": "hud",
+   "device": "mobile",
+   "w": 1170,
+   "h": 2532,
+   "coverage": 1,
+   "lumaSD": 59,
+   "edge": 1620,
+   "flags": []
+  },
+  "ui-gameover-mobile.png": {
+   "section": "ui",
+   "screen": "gameover",
+   "device": "mobile",
+   "w": 1170,
+   "h": 2532,
+   "coverage": 1,
+   "lumaSD": 47.4,
+   "edge": 1620,
+   "flags": []
+  },
+  "loop-tayelet.webm": {
+   "section": "loops",
+   "fallback": true,
+   "realtimeFps": 1.4,
+   "method": "frame-by-frame at 30 fps, encoded with ffmpeg (VP9): real-time captureStream + MediaRecorder reached only 1.4 fps on this machine (software WebGL)"
+  },
+  "loop-rothschild.webm": {
+   "section": "loops",
+   "fallback": true,
+   "realtimeFps": 1.3,
+   "method": "frame-by-frame at 30 fps, encoded with ffmpeg (VP9): real-time captureStream + MediaRecorder reached only 1.3 fps on this machine (software WebGL)"
+  },
+  "loop-jaffa.webm": {
+   "section": "loops",
+   "fallback": true,
+   "realtimeFps": 1.1,
+   "method": "frame-by-frame at 30 fps, encoded with ffmpeg (VP9): real-time captureStream + MediaRecorder reached only 1.1 fps on this machine (software WebGL)"
+  },
+  "strip-tayelet.png": {
+   "section": "strips",
+   "district": "tayelet",
+   "w": 3840,
+   "h": 640,
+   "coverage": 1,
+   "lumaSD": 32.8,
+   "edge": 598,
+   "flags": []
+  },
+  "strip-rothschild.png": {
+   "section": "strips",
+   "district": "rothschild",
+   "w": 3840,
+   "h": 640,
+   "coverage": 1,
+   "lumaSD": 46.3,
+   "edge": 598,
+   "flags": []
+  },
+  "strip-jaffa.png": {
+   "section": "strips",
+   "district": "jaffa",
+   "w": 3840,
+   "h": 640,
+   "coverage": 1,
+   "lumaSD": 31.1,
+   "edge": 598,
+   "flags": []
+  },
+  "cutout-jump.png": {
+   "section": "cutouts",
+   "pose": "jump",
+   "w": 3000,
+   "h": 3000,
+   "softAlpha": 0,
+   "coverage": 0.166,
+   "lumaSD": 59.7,
+   "edge": 0,
+   "flags": []
+  },
+  "cutout-slide.png": {
+   "section": "cutouts",
+   "pose": "slide",
+   "w": 3000,
+   "h": 3000,
+   "softAlpha": 0,
+   "coverage": 0.125,
+   "lumaSD": 66,
+   "edge": 0,
+   "flags": []
+  },
+  "cutout-run.png": {
+   "section": "cutouts",
+   "pose": "run",
+   "w": 3000,
+   "h": 3000,
+   "softAlpha": 0,
+   "coverage": 0.138,
+   "lumaSD": 60.5,
+   "edge": 0,
+   "flags": []
+  },
+  "cutout-celebrate.png": {
+   "section": "cutouts",
+   "pose": "celebrate",
+   "note": "photo-only pose, not in the game",
+   "w": 3000,
+   "h": 3000,
+   "softAlpha": 0,
+   "coverage": 0.161,
+   "lumaSD": 59.2,
+   "edge": 0,
+   "flags": []
+  }
+ },
+ "notes": []
+}
